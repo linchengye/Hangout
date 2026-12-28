@@ -25,7 +25,9 @@
   --go1:#f0dcae;--go2:#c6a15f;--go-ink:#000;--err:#ff9c9c;
 }
 /* 每套配色：底色約 60%、文字與線條 30%、按鈕 10%，按鈕和點綴用不同色相拉開層次 */
-[data-theme=bubble]{color-scheme:light;--bg1:#fff8fb;--bg2:#ffdce8;--ink:#4a2234;--dim:#85586b;--line:#e58fae99;--accent:#a03a72;--go1:#d43c72;--go2:#c02e63;--go-ink:#fff;--err:#a3172b}
+[data-theme=xmas]{--bg1:#1d5a43;--bg2:#0b2e22;--ink:#fdf8ee;--dim:#c9d8c9;--line:#e9c97a66;--accent:#f3d58a;--go1:#cf3038;--go2:#ae1d29;--go-ink:#fff;--err:#ffc4b5}
+[data-theme=newyear]{--bg1:#ac1826;--bg2:#74091a;--ink:#fff6e3;--dim:#f6d6c0;--line:#f2c86b80;--accent:#ffd98a;--go1:#ffe29a;--go2:#eab54a;--go-ink:#5a0a12;--err:#ffe9b0}
+[data-theme=dusk]{--bg1:#6e8575;--bg2:#4e6256;--ink:#fffdf6;--dim:#f3eed9;--line:#d1c38f99;--accent:#f0e8c6;--go1:#d1c38f;--go2:#d1c38f;--go-ink:#22312a;--err:#ffe0d6}
 [data-theme=milktea]{color-scheme:light;--bg1:#fdfaf4;--bg2:#eee0cf;--ink:#40322a;--dim:#73604f;--line:#b8977899;--accent:#94522f;--go1:#8f684e;--go2:#7a553d;--go-ink:#fff;--err:#a3172b}
 
 *{box-sizing:border-box}
@@ -49,16 +51,25 @@ textarea{border:1px solid var(--line);border-radius:8px;padding:12px;resize:vert
 .err{color:var(--err);min-height:1.6em;margin:10px 0;font-size:.92rem}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips button{padding:9px 17px;letter-spacing:.04em}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 
-/* 粉紅泡泡：慢慢飄的背景泡泡，永遠在內容後面 */
+/* 節慶裝飾：永遠在內容後面，不擋操作 */
 body{isolation:isolate}
-[data-theme=bubble] body::before,[data-theme=bubble] body::after{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
-  --b:#ffffffa6 0,#ffffff80 45%,#ffc4d899 88%,#ff9fc199 95%,transparent 98%;
-  background:radial-gradient(circle closest-side,var(--b)) 8% 16%/84px 84px,radial-gradient(circle closest-side,var(--b)) 94% 34%/130px 130px,radial-gradient(circle closest-side,var(--b)) 14% 88%/110px 110px;
-  background-repeat:no-repeat;animation:drift 9s ease-in-out infinite alternate}
-[data-theme=bubble] body::after{background-size:46px 46px,34px 34px,60px 60px;background-position:84% 12%,16% 48%,82% 82%;animation-duration:6s;animation-direction:alternate-reverse}
-@keyframes drift{from{transform:translateY(18px)}to{transform:translateY(-22px)}}
+#deco{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fall{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--o);animation:fall var(--t) linear var(--d) infinite}
+.snow{border-radius:50%;background:#fff}
+.gold{background:#ffd36b;border-radius:1px;height:calc(var(--s)*.55)}
+@keyframes fall{from{transform:translate(0,-5vh) rotate(0)}50%{transform:translate(var(--w),50vh) rotate(270deg)}to{transform:translate(0,105vh) rotate(540deg)}}
+.trees{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(24vh,210px)}
+.bulb{animation:blink 1.8s ease-in-out infinite alternate}
+.bulb:nth-of-type(even){animation-delay:-1.8s}
+@keyframes blink{from{opacity:.35}}
+.fire{position:absolute;left:var(--x);top:var(--y);width:var(--s);animation:fire 3.6s ease-out var(--d) infinite}
+@keyframes fire{0%{opacity:0;transform:scale(.1)}15%{opacity:.75}45%{opacity:.4;transform:scale(1)}65%,100%{opacity:0;transform:scale(1.08) translateY(10px)}}
+.lantern{position:absolute;top:0;width:64px;transform-origin:50% 0;animation:swing 3.5s ease-in-out infinite alternate}
+.lantern:nth-of-type(odd){animation-delay:-1.7s}
+#maker:not([hidden])~#deco .lantern{display:none}
+@media (max-width:760px){#maker:not([hidden])~#deco .fire{display:none}#maker:not([hidden])~#deco .trees{opacity:.35}}
+@keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 
 /* 製作頁 */
 #maker{max-width:940px;margin:0 auto}
@@ -127,7 +138,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
 #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:10px 20px;border-radius:99px;z-index:5;width:max-content;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.on{opacity:1}
 @media (max-width:760px){.cols{display:block}.look{display:none}#maker h1{font-size:1.5rem}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.nag{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{top:var(--y)}.fire{opacity:.45}.nag{display:none}}
 </style>
 </head>
 <body>
@@ -142,10 +153,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
       <div class="lab" id="occLab">要約什麼？</div>
       <div class="chips" id="occ" role="group" aria-labelledby="occLab"></div>
       <div id="occBox" hidden><label for="occName">自己寫，想約什麼？</label><input id="occName" maxlength="20" placeholder="例如：看棒球、露營、吃拉麵"></div>
-      <div class="two">
-        <div><label for="from">你的名字</label><input id="from" maxlength="20" placeholder="必填"></div>
-        <div><label for="to">邀請誰</label><input id="to" maxlength="20" placeholder="約一群人可留空"></div>
-      </div>
+      <label for="from">你的名字</label><input id="from" maxlength="20" placeholder="必填">
       <label for="q">邀請的問題</label><input id="q" maxlength="40">
       <div class="lab" id="themeLab">風格</div>
       <div class="chips" id="theme" role="group" aria-labelledby="themeLab"></div>
@@ -171,7 +179,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
       <div id="share" hidden>
         <label for="link" style="margin-top:0">邀請連結做好了</label><input id="link" readonly>
         <div class="acts"><button type="button" class="go" id="shareGo">傳給對方</button><button type="button" id="copy">複製連結</button></div>
-        <p class="hint" id="groupHint">約一群人：把這條連結貼到群組，每個人各自填。收到回覆後，貼到下面的「統計回覆」。</p>
+        <p class="hint" id="groupHint">約一個人就直接傳給對方；約一群人就貼到群組，每個人各自填。點開大家的回覆，就會自動加進下面的「統計回覆」。</p>
         <p class="hint">內容都存在連結裡，拿到連結的人就看得到，請不要寫私密資料。</p>
         <p class="hint" id="localWarn" hidden>你現在是直接開啟電腦裡的檔案，這個連結別人打不開。請從網站上製作。</p>
       </div>
@@ -184,7 +192,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
     </div>
   </div>
   <details id="tally">
-    <summary>統計回覆（約一群人用）</summary>
+    <summary>統計回覆</summary>
     <label for="paste">大家的回覆</label>
     <textarea id="paste" rows="4" placeholder="直接貼上整段訊息，會自動找出裡面的連結"></textarea>
     <p class="hint">點開對方的回覆連結就會自動加進來，也可以把訊息貼在這裡。不同場會自動分開；同一場裡同一個名字回覆兩次，以最後一次為準。</p>
@@ -254,6 +262,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
   <button class="go wide" id="toTally" hidden style="margin-top:12px"></button>
   <a id="mine" href="#" hidden>再做一張邀請函</a>
 </main>
+<div id="deco" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -266,8 +275,8 @@ const OCC={
   team:{n:'同事聚餐',pet:'🥂',q:'要不要參加這次聚餐？',seal:'聚',play:false,acts:'午餐、晚餐、下午茶、逛街、唱歌、出去玩'},
   custom:{n:'自己寫',pet:'💌',q:'要不要一起出去？',seal:'約',play:false,acts:'吃飯、喝咖啡、拍照、逛街、都可以'}
 };
-const THEMES={gold:'黑金',bubble:'粉紅泡泡',milktea:'奶茶'};
-const FIELDS=['occName','from','to','q','msg','time','place','acts'];
+const THEMES={gold:'黑金',dusk:'暮光綠',milktea:'奶茶',xmas:'聖誕節',newyear:'新年'};
+const FIELDS=['occName','from','q','msg','time','place','acts'];
 const DRAFT='hangout-draft-2',REPLIES='hangout-replies';
 
 /* ---------- 共用 ---------- */
@@ -286,11 +295,12 @@ const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
 const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T00:00'))?v:'';
 const isTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
 const dateList=v=>Array.isArray(v)?[...new Set(v.map(isDate).filter(Boolean))].sort().slice(0,10):[];
+// 舊連結的 bubble（粉紅泡泡）改用暮光綠
 // 連結可能被改過，所有欄位都要重新檢查
 function clean(o){
   return {from:str(o.from,20),to:str(o.to,20),q:str(o.q,40),msg:str(o.msg,120),place:str(o.place,60),
     dates:dateList(o.dates),date:'',time:isTime(o.time),acts:str(o.acts,200),play:o.play===true,
-    occ:has(OCC,o.occ)?o.occ:'date',occName:o.occ==='custom'?str(o.occName,20):'',k:str(o.k,12),theme:has(THEMES,o.theme)?o.theme:'gold'};
+    occ:has(OCC,o.occ)?o.occ:'date',occName:o.occ==='custom'?str(o.occName,20):'',k:str(o.k,12),theme:o.theme==='bubble'?'dusk':has(THEMES,o.theme)?o.theme:'gold'};
 }
 function cleanAnswer(o){
   return {name:str(o.name,20),ok:o.ok===true,d1:isDate(o.d1),d2:isDate(o.d2),dates:dateList(o.dates),time:isTime(o.time),list:str(o.list,400),memo:str(o.memo,200)};
@@ -300,7 +310,28 @@ const today=()=>{const t=new Date();return new Date(t-t.getTimezoneOffset()*6e4)
 const nice=v=>new Date(v+'T00:00').toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
 const when=(d1,d2,time)=>nice(d1)+(d2?'\n至 '+nice(d2):'')+(time?'\n'+time:'');
 const split=s=>[...new Set(s.split(/[、,，\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,20);
+/* 節慶裝飾 */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function falling(cls,n,min,max){
+  return Array.from({length:n},()=>`<i class="fall ${cls}" style="--x:${rnd(0,100).toFixed(1)}%;--y:${rnd(0,95).toFixed(1)}%;--s:${rnd(min,max).toFixed(1)}px;--o:${rnd(.35,.85).toFixed(2)};--t:${rnd(9,18).toFixed(1)}s;--d:-${rnd(0,18).toFixed(1)}s;--w:${rnd(-40,40).toFixed(0)}px"></i>`).join('');
+}
+function tree(x,h,color,lights){
+  const y=200-h,w=h*.36,tier=(t,b,k)=>`<path d="M${x} ${y+h*t} L${x+w*k} ${y+h*b} H${x-w*k}Z" fill="${color}"/><path d="M${x} ${y+h*t} l${w*k*.32} ${h*(b-t)*.32} q${-w*k*.32} ${h*.05} ${-w*k*.64} 0Z" fill="#fff" opacity=".75"/>`;
+  const dots=[[-.2,.33],[.16,.3],[-.05,.45],[-.45,.6],[.36,.57],[.02,.66],[-.6,.83],[-.2,.8],[.25,.84],[.62,.82]];
+  return `<rect x="${x-h*.04}" y="${y+h*.86}" width="${h*.08}" height="${h*.14}" fill="#5b3a26"/>`+tier(.5,.88,1)+tier(.25,.65,.76)+tier(0,.4,.52)
+    +(lights?dots.map(([a,b],i)=>`<circle class="bulb" cx="${x+w*a}" cy="${y+h*b}" r="3.4" fill="${['#ff5a52','#ffd36b','#7fd0ff'][i%3]}"/>`).join('')
+      +`<path d="M0-11 3-3.5 11-3.5 4.7 1.4 7 9 0 4.4-7 9-4.7 1.4-11-3.5-3-3.5Z" transform="translate(${x} ${y})" fill="#ffd36b"/>`:'');
+}
+const lantern=side=>`<svg class="lantern" style="${side}:12px" viewBox="0 0 64 150"><path d="M32 0V44M32 104v14" stroke="#ffd36b" stroke-width="2"/><ellipse cx="32" cy="74" rx="28" ry="26" fill="#d8232f" stroke="#ffd36b" stroke-width="2"/><path d="M32 48C14 58 14 90 32 100M32 48c18 10 18 42 0 52" fill="none" stroke="#ffd36b" stroke-width="1.5"/><path d="M20 47h24M20 101h24" stroke="#ffd36b" stroke-width="5"/><path d="M26 118v26M32 118v30M38 118v26" stroke="#ffd36b" stroke-width="2"/></svg>`;
+const firework=(x,y,s,d,c)=>`<svg class="fire" style="--x:${x}%;--y:${y}%;--s:${s}px;--d:-${d}s" viewBox="-50 -50 100 100">`+Array.from({length:16},(_,i)=>`<g transform="rotate(${i*22.5})"><path d="M0-14V${i%2?-34:-42}" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><circle cy="${i%2?-39:-47}" r="1.8" fill="${c}"/></g>`).join('')+'</svg>';
+const DECO={
+  xmas:()=>falling('snow',34,3,8)+`<svg class="trees" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" overflow="visible">${tree(52,96,'#195240')}${tree(120,66,'#174a3a')}${tree(268,72,'#174a3a')}${tree(338,150,'#1f6a4c',true)}<path d="M-1500 200V190Q-600 176 0 188T200 186T400 190Q1000 176 1900 190V200Z" fill="#e9f3ee"/></svg>`,
+  newyear:()=>firework(4,10,150,0,'#ffd98a')+firework(64,4,190,1.3,'#ffb27a')+firework(58,66,160,2.4,'#ffd98a')+firework(2,60,170,3,'#ff9f8f')+falling('gold',22,5,10)+lantern('left')+lantern('right')
+};
+let decoNow='';
+function setDeco(t){if(t!==decoNow){decoNow=t;$('deco').innerHTML=has(DECO,t)?DECO[t]():''}}
 function setTheme(t){
+  setDeco(t);
   document.documentElement.dataset.theme=t;
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim();
 }
@@ -373,7 +404,7 @@ function refresh(){
   $('share').hidden=true; // 內容改了，舊連結就不再顯示
   try{localStorage.setItem(DRAFT,JSON.stringify(readForm()))}catch{}
 }
-const whoText=c=>(c.to?c.to+'，':'')+(c.from?c.from+(c.to?' 想約你':' 想約大家'):'');
+const whoText=c=>c.from?c.from+' 想邀請你':'';
 function checkForm(){
   if(!addDate()){document.querySelector('details').open=true;$('date').focus();return null}
   const o=readForm();let m='',f;
@@ -421,7 +452,7 @@ function initMaker(){
   $('form').onsubmit=e=>{
     e.preventDefault();const o=checkForm();if(!o)return;
     $('link').value=baseUrl()+'#i='+encode(o);
-    $('share').hidden=false;$('groupHint').hidden=!!o.to;$('localWarn').hidden=location.protocol.startsWith('http');
+    $('share').hidden=false;$('localWarn').hidden=location.protocol.startsWith('http');
     $('share').scrollIntoView({block:'nearest'});$('shareGo').focus({preventScroll:true});
   };
   $('link').onfocus=()=>$('link').select();
@@ -550,7 +581,7 @@ function startInvite(c,isPreview){
   const left=c.dates.filter(d=>d>=today()),late=c.dates.length&&!left.length;
   c.dates=left;c.date=left.length===1?left[0]:'';
   openInvite(c);resetNo();mode(false);
-  document.title=c.from?whoText({from:c.from,to:c.to&&' '}).replace(/^ ，/,''):'你收到一張邀請';
+  document.title=whoText(c)||'你收到一張邀請';
   $('who').textContent=whoText(c);$('ask').textContent=c.q||OCC[c.occ].q;
   $('showMsg').textContent=c.msg;$('showMsg').hidden=!c.msg;
   const f=[late?'原本的日期已經過了，請重新選一天':'',c.date?when(c.date,'',c.time):c.time,c.place].filter(Boolean).join('\n');
