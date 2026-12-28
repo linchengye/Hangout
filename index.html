@@ -141,6 +141,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
     <form id="form" autocomplete="off" novalidate>
       <div class="lab" id="occLab">要約什麼？</div>
       <div class="chips" id="occ" role="group" aria-labelledby="occLab"></div>
+      <div id="occBox" hidden><label for="occName">自己寫，想約什麼？</label><input id="occName" maxlength="20" placeholder="例如：看棒球、露營、吃拉麵"></div>
       <div class="two">
         <div><label for="from">你的名字</label><input id="from" maxlength="20" placeholder="必填"></div>
         <div><label for="to">邀請誰</label><input id="to" maxlength="20" placeholder="約一群人可留空"></div>
@@ -184,11 +185,11 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
   </div>
   <details id="tally">
     <summary>統計回覆（約一群人用）</summary>
-    <label for="paste">把大家傳回來的訊息貼在這裡，可以一次貼很多則</label>
+    <label for="paste">大家的回覆</label>
     <textarea id="paste" rows="4" placeholder="直接貼上整段訊息，會自動找出裡面的連結"></textarea>
-    <p class="hint">只貼同一場的回覆。同一個名字回覆兩次，以最後一次為準。</p>
+    <p class="hint">點開對方的回覆連結就會自動加進來，也可以把訊息貼在這裡。不同場會自動分開；同一場裡同一個名字回覆兩次，以最後一次為準。</p>
     <div id="sum" aria-live="polite"></div>
-    <div class="acts" id="sumActs" hidden><button type="button" class="go" id="copySum">複製統計結果</button><button type="button" id="clearSum">清空</button></div>
+    <div class="acts" id="sumActs" hidden><button type="button" class="go" id="copySum">複製統計結果</button><button type="button" id="clearSum">全部清空</button></div>
   </details>
 </main>
 
@@ -250,22 +251,23 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
     <h1 tabindex="-1">這個連結打不開</h1>
     <p class="msg">連結可能沒有複製完整，請對方再傳一次。</p>
   </section>
-  <button class="go wide" id="toTally" hidden style="margin-top:12px">加進統計</button>
-  <a id="mine" href="#">我也要做一張邀請函</a>
+  <button class="go wide" id="toTally" hidden style="margin-top:12px"></button>
+  <a id="mine" href="#" hidden>再做一張邀請函</a>
 </main>
 <div id="toast" role="status"></div>
 
 <script>
 const $=i=>document.getElementById(i);
 const OCC={
-  date:{n:'約會',pet:'👉👈',q:'要不要跟我出去？',seal:'約',theme:'gold',play:true,acts:'你安排行程、我安排行程、吃好料、看電影、喝咖啡、看夜景、逛街'},
-  friends:{n:'朋友聚會',pet:'🍻',q:'好久不見，出來聚一下？',seal:'聚',theme:'milktea',play:true,acts:'吃飯、唱歌、桌遊、喝一杯、爬山、看展、打球'},
-  birthday:{n:'生日',pet:'🎂',q:'要不要來我的生日聚會？',seal:'賀',theme:'bubble',play:false,acts:'一起吃飯、切蛋糕、唱歌、拍照、續攤'},
-  family:{n:'家庭聚餐',pet:'🍲',q:'找一天全家一起吃飯？',seal:'家',theme:'milktea',play:false,acts:'中式合菜、火鍋、日本料理、在家煮、飯後散步'},
-  team:{n:'同事聚餐',pet:'🥂',q:'要不要參加這次聚餐？',seal:'聚',theme:'milktea',play:false,acts:'午餐、晚餐、下午茶、逛街、唱歌、出去玩'}
+  date:{n:'約會',pet:'👉👈',q:'要不要跟我出去？',seal:'約',play:true,acts:'你安排行程、我安排行程、吃好料、看電影、喝咖啡、看夜景、逛街'},
+  friends:{n:'朋友聚會',pet:'🍻',q:'好久不見，出來聚一下？',seal:'聚',play:true,acts:'吃飯、唱歌、桌遊、喝一杯、爬山、看展、打球'},
+  birthday:{n:'生日',pet:'🎂',q:'要不要來我的生日聚會？',seal:'賀',play:false,acts:'一起吃飯、切蛋糕、唱歌、拍照、續攤'},
+  family:{n:'家庭聚餐',pet:'🍲',q:'找一天全家一起吃飯？',seal:'家',play:false,acts:'中式合菜、火鍋、日本料理、在家煮、飯後散步'},
+  team:{n:'同事聚餐',pet:'🥂',q:'要不要參加這次聚餐？',seal:'聚',play:false,acts:'午餐、晚餐、下午茶、逛街、唱歌、出去玩'},
+  custom:{n:'自己寫',pet:'💌',q:'要不要一起出去？',seal:'約',play:false,acts:'吃飯、喝咖啡、拍照、逛街、都可以'}
 };
 const THEMES={gold:'黑金',bubble:'粉紅泡泡',milktea:'奶茶'};
-const FIELDS=['from','to','q','msg','time','place','acts'];
+const FIELDS=['occName','from','to','q','msg','time','place','acts'];
 const DRAFT='hangout-draft-2',REPLIES='hangout-replies';
 
 /* ---------- 共用 ---------- */
@@ -288,7 +290,7 @@ const dateList=v=>Array.isArray(v)?[...new Set(v.map(isDate).filter(Boolean))].s
 function clean(o){
   return {from:str(o.from,20),to:str(o.to,20),q:str(o.q,40),msg:str(o.msg,120),place:str(o.place,60),
     dates:dateList(o.dates),date:'',time:isTime(o.time),acts:str(o.acts,200),play:o.play===true,
-    occ:has(OCC,o.occ)?o.occ:'date',theme:has(THEMES,o.theme)?o.theme:'gold'};
+    occ:has(OCC,o.occ)?o.occ:'date',occName:o.occ==='custom'?str(o.occName,20):'',k:str(o.k,12),theme:has(THEMES,o.theme)?o.theme:'gold'};
 }
 function cleanAnswer(o){
   return {name:str(o.name,20),ok:o.ok===true,d1:isDate(o.d1),d2:isDate(o.d2),dates:dateList(o.dates),time:isTime(o.time),list:str(o.list,400),memo:str(o.memo,200)};
@@ -329,18 +331,22 @@ function download(blob,name){
 /* ---------- 製作頁 ---------- */
 let occ='date',theme='gold',dates=[];
 function press(box,key){[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key))}
+// 自己寫的主題會自動帶進問題裡
+const askFor=(k,name)=>k==='custom'&&name?'要不要一起'+name+'？':OCC[k].q;
+let lastName='';
 function pickOcc(k){
   const old=OCC[occ],o=OCC[k];
   // 只覆蓋使用者沒改過的內容
-  if(!$('q').value||$('q').value===old.q)$('q').value=o.q;
+  if(!$('q').value||$('q').value===askFor(occ,$('occName').value.trim()))$('q').value=askFor(k,$('occName').value.trim());
   if(!$('acts').value||$('acts').value===old.acts)$('acts').value=o.acts;
   if($('play').checked===old.play)$('play').checked=o.play;
-  if(theme===old.theme)theme=o.theme;
   occ=k;refresh();
+  if(k==='custom')$('occName').focus();
 }
 function readForm(){
   const o={occ,theme,dates,play:$('play').checked};
   FIELDS.forEach(f=>o[f]=$(f).value.trim());
+  if(occ!=='custom')o.occName='';
   return o;
 }
 function addDate(){
@@ -360,9 +366,10 @@ function drawDates(){
 function refresh(){
   drawDates();
   press($('occ'),occ);press($('theme'),theme);setTheme(theme);
+  $('occBox').hidden=occ!=='custom';
   setPet($('lookPet'),OCC[occ].pet);
   $('lookWho').textContent=whoText(readForm());
-  $('lookQ').textContent=$('q').value||OCC[occ].q;
+  $('lookQ').textContent=$('q').value||askFor(occ,$('occName').value.trim());
   $('share').hidden=true; // 內容改了，舊連結就不再顯示
   try{localStorage.setItem(DRAFT,JSON.stringify(readForm()))}catch{}
 }
@@ -370,11 +377,12 @@ const whoText=c=>(c.to?c.to+'，':'')+(c.from?c.from+(c.to?' 想約你':' 想約
 function checkForm(){
   if(!addDate()){document.querySelector('details').open=true;$('date').focus();return null}
   const o=readForm();let m='',f;
-  if(!o.from){m='請填你的名字，對方才知道是誰約的';f='from'}
+  if(occ==='custom'&&!o.occName){m='寫一下想約什麼';f='occName'}
+  else if(!o.from){m='請填你的名字，對方才知道是誰約的';f='from'}
   else if(!split(o.acts).length){m='行程選項至少要有一個';f='acts'}
   $('formErr').textContent=m;
-  if(m){if(f!=='from')document.querySelector('details').open=true;$(f).focus();return null}
-  if(!o.q)o.q=OCC[occ].q;
+  if(m){if(!['from','occName'].includes(f))document.querySelector('details').open=true;$(f).focus();return null}
+  if(!o.q)o.q=askFor(occ,o.occName);
   return o;
 }
 function startMaker(){
@@ -394,14 +402,22 @@ function initMaker(){
     FIELDS.forEach(f=>$(f).value=d[f]);
     dates=d.dates.filter(x=>x>=today());
   }else{$('q').value=OCC.date.q;$('acts').value=OCC.date.acts;$('play').checked=true}
+  lastName=$('occName').value.trim();
+  $('occName').oninput=()=>{
+    const n=$('occName').value.trim();
+    if(!$('q').value||$('q').value===askFor('custom',lastName))$('q').value=askFor('custom',n);
+    lastName=n;
+  };
   $('form').oninput=e=>{if(e.target.id!=='link')refresh()};
   $('addDate').onclick=()=>{if(!$('date').value)$('date').focus();else addDate()};
   $('date').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addDate()}};
   try{$('paste').value=localStorage.getItem(REPLIES)||''}catch{}
   $('tally').open=!!$('paste').value;
   $('paste').oninput=drawTally;drawTally();
+  // 製作頁開著時，在別的分頁點開回覆也會馬上更新
+  addEventListener('storage',e=>{if(e.key===REPLIES){$('paste').value=e.newValue||'';$('tally').open=true;drawTally()}});
   $('copySum').onclick=()=>copyText(sumText,'已複製，可以貼回群組');
-  $('clearSum').onclick=()=>{if(confirm('要清空所有貼上的回覆嗎？')){$('paste').value='';drawTally()}};
+  $('clearSum').onclick=()=>{if(confirm('要清空所有回覆嗎？每一場都會清掉。')){$('paste').value='';drawTally()}};
   $('form').onsubmit=e=>{
     e.preventDefault();const o=checkForm();if(!o)return;
     $('link').value=baseUrl()+'#i='+encode(o);
@@ -417,16 +433,30 @@ function initMaker(){
 }
 
 /* ---------- 統計回覆 ---------- */
-let sumText='';
+let sumText='',eventPick=null;
+// 同一張邀請的回覆會有同樣的代號，用來分開不同場
+function eventKey(t){
+  let a=0xdeadbeef,b=0x41c6ce57;
+  for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  return (a>>>0).toString(36).slice(-6)+(b>>>0).toString(36).slice(-6);
+}
 function readReplies(text){
-  const people=new Map();let bad=0;
+  const events=new Map();let bad=0;
   for(const m of text.matchAll(/#r=([\w-]+)/g)){
     try{
       const o=decode(m[1]),c=clean(o.c),a=cleanAnswer(o.a),name=(a.name||c.to).trim()||'沒留名字';
-      people.delete(name);people.set(name,{...a,name});
+      const ev=events.get(c.k)||{k:c.k,q:c.q||'之前的邀請',people:new Map()};
+      ev.people.delete(name);ev.people.set(name,{...a,name});
+      events.delete(c.k);events.set(c.k,ev); // 最新收到回覆的那場排最後
     }catch{bad++}
   }
-  return {people:[...people.values()],bad};
+  return {events:[...events.values()].map(e=>({...e,people:[...e.people.values()]})).reverse(),bad};
+}
+// 重複打開同一條連結不會重複加
+function saveReply(link){
+  const old=localStorage.getItem(REPLIES)||'';
+  if(old.split('\n').some(l=>l.trim().endsWith(link)))return;
+  localStorage.setItem(REPLIES,(old+'\n'+baseUrl()+link).trim());
 }
 // 日期區間要拆成一天一天才能一起比
 function daysOf(a){
@@ -442,13 +472,19 @@ function count(people,items){
   return [...m].sort((x,y)=>y[1].length-x[1].length||(x[0]<y[0]?-1:1));
 }
 function drawTally(){
-  const text=$('paste').value,{people,bad}=readReplies(text),box=$('sum');
+  const text=$('paste').value,{events,bad}=readReplies(text),box=$('sum');
+  const ev=events.find(e=>e.k===eventPick)||events[0],people=ev?ev.people:[];
   try{text?localStorage.setItem(REPLIES,text):localStorage.removeItem(REPLIES)}catch{}
   const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(cls)e.className=cls;return e};
   box.replaceChildren();$('sumActs').hidden=!people.length;sumText='';
   if(bad)box.append(el('p','有 '+bad+' 則連結不完整，請對方再傳一次。','err'));
   if(!people.length){if(text.trim()&&!bad)box.append(el('p','沒有找到回覆連結，要連同網址一起貼上。','err'));return}
   const yes=people.filter(a=>a.ok),no=people.filter(a=>!a.ok),lines=[];
+  if(events.length>1){
+    const c=el('div','','chips');c.style.marginTop='16px';
+    events.forEach(e=>{const b=el('button',e.q+'（'+e.people.length+'）');b.type='button';b.setAttribute('aria-pressed',e===ev);b.onclick=()=>{eventPick=e.k;drawTally()};c.append(b)});
+    box.append(c);
+  }
   const line=t=>{box.append(el('p',t));lines.push(t)};
   box.append(el('h2','誰會來'));
   line('會來 '+yes.length+' 人'+(yes.length?'：'+yes.map(a=>a.name).join('、'):''));
@@ -500,7 +536,7 @@ function mode(r){
 }
 function resetNo(){refused=0;$('no').textContent='不要';$('no').style.transform=''}
 function openInvite(c){
-  cfg=c;$('maker').hidden=true;$('invite').hidden=false;$('previewBar').hidden=!preview;$('mine').hidden=preview;
+  cfg=c;$('maker').hidden=true;$('invite').hidden=false;$('previewBar').hidden=!preview;$('mine').hidden=true;
   setTheme(c.theme);setPet($('pet'),OCC[c.occ].pet);$('seal').textContent=OCC[c.occ].seal;
 }
 function toggle(label,value){
@@ -554,12 +590,16 @@ function drawResult(){
 function startReply(c,a){
   ans=a;openInvite(c);
   $('reply').hidden=$('redo').hidden=$('replyNo').hidden=$('regret').hidden=true;
-  $('mine').textContent='再做一張邀請函';$('noNameBox').hidden=true;
-  $('toTally').hidden=!!c.to;
-  $('toTally').onclick=()=>{
-    try{localStorage.setItem(REPLIES,((localStorage.getItem(REPLIES)||'')+'\n'+location.href).trim())}catch{toast('這個瀏覽器不能存資料，請改用貼上');return}
-    location.href=baseUrl()+'#tally';
-  };
+  $('mine').hidden=false;$('noNameBox').hidden=true;
+  if(!c.to){
+    try{
+      saveReply(location.hash);
+      const ev=readReplies(localStorage.getItem(REPLIES)).events.find(e=>e.k===c.k);
+      $('toTally').textContent='看統計（'+ev.people.length+' 人已回覆）';$('toTally').hidden=false;
+      $('toTally').onclick=()=>{location.href=baseUrl()+'#tally'};
+      toast('已自動加進統計');
+    }catch{toast('這個瀏覽器不能存資料，請把訊息貼到「統計回覆」')}
+  }
   const who=a.name||'對方';
   document.title=who+' 回覆了你的邀請';
   if(a.ok&&(a.d1||a.dates.length)){drawResult();if(!a.d1)$('rTitle').textContent=who+' 選好了';show('r',false);$('ics').classList.toggle('go',!!c.to)}
@@ -570,8 +610,10 @@ function startReply(c,a){
 }
 function sendReply(){
   if(preview){toast('試玩中，正式邀請才能回傳');return}
-  const {from,to,place,occ,theme}=cfg;
-  const url=new URL('reply.html',location.href).href+'#r='+encode({c:{from,to,place,occ,theme},a:ans});
+  const {from,to,place,occ,occName,theme}=cfg;
+  const c={from,to,place,occ,occName,theme};
+  if(!to)Object.assign(c,{q:cfg.q,k:eventKey(location.hash)}); // 約一群人才需要分場
+  const url=new URL('reply.html',location.href).href+'#r='+encode({c,a:ans});
   const text=ans.ok?[(ans.name||'我')+' 答應了！',...facts().slice(1).map(([k,v])=>k+'：'+v.replace(/\n/g,k==='日期'?' ':'、'))].join('\n')
     :(ans.name?ans.name+'：':'')+'謝謝你約我，這次不方便。';
   shareText(text,url,'已複製，貼回去給對方就可以了');
@@ -628,7 +670,7 @@ function makeIcs(){
   let span;
   if(ans.time){e.setHours(e.getHours()+2);const f=d=>day(d)+'T'+p(d.getHours())+p(d.getMinutes())+'00';span=['DTSTART:'+f(s),'DTEND:'+f(e)]}
   else{e.setDate(e.getDate()+1);span=['DTSTART;VALUE=DATE:'+day(s),'DTEND;VALUE=DATE:'+day(e)]}
-  const title=OCC[cfg.occ].n+'：'+[cfg.from,ans.name].filter(Boolean).join(' × ');
+  const title=(cfg.occName||(cfg.occ==='custom'?'約定':OCC[cfg.occ].n))+'：'+[cfg.from,ans.name].filter(Boolean).join(' × ');
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hangout//ZH','BEGIN:VEVENT','UID:'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@hangout',
     'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),...span,'SUMMARY:'+esc(title),'LOCATION:'+esc(cfg.place),
     'DESCRIPTION:'+esc([ans.list,ans.memo].filter(Boolean).join('\n')),'END:VEVENT','END:VCALENDAR']
