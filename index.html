@@ -4,189 +4,684 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>要不要一起出去？</title>
-<meta name="claude:search" content="一個黑金風格的互動約會邀請網頁。對方回覆要不要出去，選單日或日期區間，複選想做的事，最後得到一張邀請函式的約定明細。">
+<meta name="description" content="做一張會互動的邀請函，傳連結給對方，日期和行程一次約好。免註冊。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="你收到一張邀請">
+<meta property="og:description" content="打開看看，要不要一起出去？">
+<meta property="og:image" content="https://linchengye.github.io/Hangout/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="一封蓋著紅色「約」字封蠟的金色邀請函">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c1914">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap">
 <style>
-:root{box-sizing:border-box;color-scheme:dark;--bg:#000;--card:#0f0f10;--ink:#f4efe6;--dim:#9d968a;--gold:#d8b978;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:inherit}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100%;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC",serif;overflow-x:hidden}
-main{width:100%;max-width:360px;background:var(--card);border:1px solid var(--gold);outline:1px solid #d8b97855;outline-offset:6px;border-radius:4px;padding:36px 24px;text-align:center}
-.pet{font-size:4.5rem;line-height:1.3}
-h1{font-size:1.5rem;letter-spacing:.08em;margin:12px 0 24px;text-wrap:balance}
-button{font:inherit;border:1px solid var(--gold);border-radius:2px;padding:11px 22px;margin:5px;background:transparent;color:var(--ink);cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--ink)}
-.go,button[aria-pressed="true"]{background:var(--gold);color:#000;font-weight:700}
-.back{border:0;color:var(--dim);font-size:.85rem}
-#no{transition:transform .25s}
-label{display:block;text-align:left;color:var(--dim);font-size:.9rem;margin-top:12px}
-input{font:inherit;width:100%;min-width:0;padding:10px 0;border:0;border-bottom:1px solid var(--gold);background:transparent;color:var(--ink)}
-#err{color:#ff8f8f;min-height:1.6em;margin:10px 0}
-.nag{position:fixed;pointer-events:none;background:var(--ink);color:#000;padding:6px 14px;border-radius:99px;white-space:nowrap;animation:nag 1.8s forwards;z-index:2}
-@keyframes nag{0%{opacity:0;transform:scale(.6)}15%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
-dl{margin:0;text-align:left}
-dt{color:var(--gold);font-size:.8rem;border-top:1px solid #d8b97855;padding-top:14px;margin-top:14px}
-dd{margin:6px 0 0;font-size:1.1rem;line-height:1.8;overflow-wrap:anywhere;white-space:pre-line}
-.end{color:var(--dim);font-size:.85rem;margin:28px 0 0}
-body{background:radial-gradient(120% 70% at 50% 0,#1c1914,#050505 70%) fixed;padding:32px}
-main{background:none;border:0;outline:0;padding:0;max-width:320px}
-.pet{font-size:2.8rem;width:96px;height:96px;margin:0 auto 32px;display:grid;place-items:center;border:1px solid #d8b97866;border-radius:50%}
-h1{font-weight:400;font-size:1.45rem;letter-spacing:.22em;margin:0 0 40px}
-h1::after{content:"";display:block;width:32px;height:1px;background:var(--gold);margin:20px auto 0}
-button{border-color:#d8b97866;border-radius:99px;padding:13px 30px;letter-spacing:.15em;font-size:.95rem}
-.go{background:linear-gradient(135deg,#f0dcae,#c6a15f);border-color:transparent}
-.chip{padding:11px 18px;letter-spacing:.05em}
-#next,#done{display:block;width:100%;margin:12px 0}
-label{margin-top:24px;letter-spacing:.15em}
-#r{background:#f3eee3;color:#1a1713;padding:40px 28px;border-radius:2px;box-shadow:inset 0 0 0 8px #f3eee3,inset 0 0 0 9px #a8854a,0 30px 60px #000}
-#r dl{text-align:center}
-#r dt{color:#866630;letter-spacing:.4em;border-color:#a8854a55;padding-top:24px;margin-top:24px}
-#r dd{font-size:1.05rem;line-height:2.1;letter-spacing:.08em}
-#r .end{color:#6f675a;letter-spacing:.15em}
-textarea{font:inherit;width:100%;margin:10px 0 16px;padding:12px;background:transparent;color:var(--ink);border:1px solid #d8b97866;border-radius:8px;resize:vertical}
-textarea:focus-visible{outline:2px solid var(--ink)}
-#send{display:block;width:100%;margin:12px 0}
+:root,[data-theme=gold]{
+  color-scheme:dark;
+  --bg1:#1c1914;--bg2:#050505;--ink:#f4efe6;--dim:#a8a093;--line:#d8b97866;--accent:#d8b978;
+  --go1:#f0dcae;--go2:#c6a15f;--go-ink:#000;--err:#ff9c9c;
+}
+/* 每套配色：底色約 60%、文字與線條 30%、按鈕 10%，按鈕和點綴用不同色相拉開層次 */
+[data-theme=bubble]{color-scheme:light;--bg1:#fff8fb;--bg2:#ffdce8;--ink:#4a2234;--dim:#85586b;--line:#e58fae99;--accent:#a03a72;--go1:#d43c72;--go2:#c02e63;--go-ink:#fff;--err:#a3172b}
+[data-theme=milktea]{color-scheme:light;--bg1:#fdfaf4;--bg2:#eee0cf;--ink:#40322a;--dim:#73604f;--line:#b8977899;--accent:#94522f;--go1:#8f684e;--go2:#7a553d;--go-ink:#fff;--err:#a3172b}
+
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-section:not([hidden])>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-section>:nth-child(2){animation-delay:.08s!important}
-section>:nth-child(3){animation-delay:.16s!important}
-section>:nth-child(n+4){animation-delay:.24s!important}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-button{transition:background .25s,transform .15s,box-shadow .25s}
-button:active{transform:scale(.95)}
-.chip[aria-pressed="true"]{box-shadow:0 0 18px #d8b97866}
+html{min-height:100%;background:var(--bg2)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:hidden;
+  background:radial-gradient(120% 70% at 50% 0,var(--bg1),var(--bg2) 75%) fixed;
+  padding:calc(32px + env(safe-area-inset-top,0px)) 24px calc(32px + env(safe-area-inset-bottom,0px))}
+h1:focus{outline:none}
+h1,h2{font-weight:400;text-wrap:balance;overflow-wrap:anywhere}
+button,.btn{font:inherit;font-size:.95rem;letter-spacing:.1em;border:1px solid var(--line);border-radius:99px;padding:12px 26px;min-height:46px;margin:0;background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,transform .15s,box-shadow .25s}
+button:active{transform:scale(.96)}
+:is(button,input,textarea,a,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.go,button[aria-pressed=true]{background:linear-gradient(135deg,var(--go1),var(--go2));color:var(--go-ink);border-color:transparent;font-weight:700}
+.back{border-color:transparent;color:var(--dim);font-size:.88rem}
+.wide{display:block;width:100%}
+label,.lab{display:block;text-align:left;color:var(--dim);font-size:.9rem;letter-spacing:.08em;margin:22px 0 4px}
+input,textarea{font:inherit;font-size:1rem;color:var(--ink);background:transparent;width:100%;min-width:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}
+textarea{border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical;margin-top:6px}
+::placeholder{color:var(--dim);opacity:.75}
+.err{color:var(--err);min-height:1.6em;margin:10px 0;font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{padding:9px 17px;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+
+/* 粉紅泡泡：慢慢飄的背景泡泡，永遠在內容後面 */
+body{isolation:isolate}
+[data-theme=bubble] body::before,[data-theme=bubble] body::after{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
+  --b:#ffffffa6 0,#ffffff80 45%,#ffc4d899 88%,#ff9fc199 95%,transparent 98%;
+  background:radial-gradient(circle closest-side,var(--b)) 8% 16%/84px 84px,radial-gradient(circle closest-side,var(--b)) 94% 34%/130px 130px,radial-gradient(circle closest-side,var(--b)) 14% 88%/110px 110px;
+  background-repeat:no-repeat;animation:drift 9s ease-in-out infinite alternate}
+[data-theme=bubble] body::after{background-size:46px 46px,34px 34px,60px 60px;background-position:84% 12%,16% 48%,82% 82%;animation-duration:6s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateY(18px)}to{transform:translateY(-22px)}}
+
+/* 製作頁 */
+#maker{max-width:940px;margin:0 auto}
+#maker header{margin-bottom:12px}
+#maker h1{font-size:1.75rem;letter-spacing:.08em;margin:0 0 8px}
+#maker header p{color:var(--dim);margin:0;line-height:1.8}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:56px;align-items:start}
+.look{position:sticky;top:32px;border:1px solid var(--line);border-radius:28px;padding:48px 24px;text-align:center;margin-top:22px}
+.look h2{font-size:1.25rem;letter-spacing:.14em;line-height:1.6;margin:0 0 24px}
+.look .pet{margin-bottom:24px}
+.look .fake{display:inline-block;margin:0 4px;padding:9px 20px;border-radius:99px;border:1px solid var(--line);font-size:.88rem}
+.look .fake.go{border-color:transparent}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
+.check{display:flex;gap:12px;align-items:flex-start;color:var(--ink);line-height:1.6;cursor:pointer}
+.check input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--accent)}
+.hint{color:var(--dim);font-size:.85rem;line-height:1.7;margin:6px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.acts .go{flex:1 1 200px}
+#share{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:20px}
+#share input{font-size:.85rem}
+#share .acts{margin-top:16px}
+
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;vertical-align:-2px;border:1px solid #8886;background:linear-gradient(135deg,var(--bg1) 50%,var(--go2) 50%)}
+
+.add{display:flex;gap:12px;align-items:end}
+.add button{flex:none}
+#tally{max-width:564px;margin-top:40px}
+#sum h2{font-size:1.05rem;letter-spacing:.08em;margin:28px 0 10px}
+#sum p{margin:6px 0;line-height:1.8;overflow-wrap:anywhere}
+.bar{margin:14px 0}
+.bar div{display:flex;justify-content:space-between;gap:12px}
+.bar i{display:block;height:8px;border-radius:9px;background:var(--go2);margin:6px 0;min-width:8px}
+.bar small{color:var(--dim);font-size:.85rem;overflow-wrap:anywhere}
+.bar.top b{color:var(--accent)}
+
+/* 邀請頁 */
+#invite{max-width:340px;margin:0 auto;text-align:center;min-height:calc(100dvh - 64px);display:flex;flex-direction:column;justify-content:center}
+.pet{font-size:2.8rem;width:96px;height:96px;margin:0 auto 32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;white-space:nowrap}
+.pet.small{font-size:1.7rem}
+#invite h1{font-size:1.45rem;letter-spacing:.16em;line-height:1.6;margin:0 0 36px}
+#invite h1::after{content:"";display:block;width:32px;height:1px;background:var(--accent);margin:20px auto 0}
+.who{color:var(--accent);letter-spacing:.12em;margin:0 0 12px;overflow-wrap:anywhere}
+.msg{line-height:1.9;margin:-12px 0 28px;white-space:pre-line;overflow-wrap:anywhere}
+.facts{color:var(--dim);line-height:1.9;margin:0 0 28px;white-space:pre-line;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#no{transition:transform .25s}
+#invite .chips{justify-content:center}
+#invite section>.wide{margin-top:12px}
+#bar{height:2px;background:var(--line);margin:0 0 28px}
+#bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s}
+.nag{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg2);padding:6px 14px;border-radius:99px;white-space:nowrap;animation:nag 1.8s forwards;z-index:2}
+@keyframes nag{0%{opacity:0;transform:scale(.6)}15%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.paper{background:#f3eee3;color:#1a1713;padding:40px 28px;border-radius:2px;box-shadow:inset 0 0 0 8px #f3eee3,inset 0 0 0 9px #a8854a,0 24px 50px #0006;margin-bottom:24px}
+.paper dl{margin:0}
+.paper dt{color:#7a5c28;font-size:.82rem;letter-spacing:.3em;border-top:1px solid #a8854a55;padding-top:20px;margin-top:20px}
+.paper dd{margin:6px 0 0;font-size:1.05rem;line-height:1.9;letter-spacing:.05em;white-space:pre-line;overflow-wrap:anywhere}
+.seal{width:64px;height:64px;margin:28px auto 0;border-radius:50%;display:grid;place-items:center;background:#8e2430;color:#f3eee3;font-size:1.5rem;box-shadow:inset 0 0 0 4px #a8404b,0 4px 10px #0005;transform:rotate(-8deg);animation:stamp .5s .7s backwards}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-25deg)}}
 .pop{animation:pop .5s}
-@keyframes pop{40%{transform:scale(1.18);box-shadow:0 0 30px #d8b97888}}
-#bar{height:1px;background:#ffffff1a;margin:0 0 28px}
-#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .6s}
-.seal{width:64px;height:64px;margin:28px auto 0;border-radius:50%;display:grid;place-items:center;background:#8e2430;color:#f3eee3;font-size:1.5rem;box-shadow:inset 0 0 0 4px #a8404b,0 4px 10px #0005;animation:stamp .5s 1s both!important}
-@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-25deg)}to{transform:rotate(-8deg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes pop{40%{transform:scale(1.15)}}
+#invite section:not([hidden]){animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#previewBar{position:sticky;top:0;z-index:3;max-width:340px;margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:.88rem}
+#mine{display:block;color:var(--dim);font-size:.85rem;margin-top:36px;padding:8px;text-underline-offset:4px}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:10px 20px;border-radius:99px;z-index:5;width:max-content;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+@media (max-width:760px){.cols{display:block}.look{display:none}#maker h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.nag{display:none}}
 </style>
 </head>
 <body>
-<main>
-<div class="pet" id="pet" aria-hidden="true"><span style="font-size:1.7rem;white-space:nowrap">👉👈</span></div>
-<div id="bar" aria-hidden="true"><i></i></div>
-<section id="a">
-  <h1>要不要跟我出去？</h1>
-  <button class="go" id="yes">好呀</button><button id="no">不要</button>
-</section>
-<section id="b" hidden>
-  <h1>哪天有空？</h1>
-  <button id="one" aria-pressed="true">就一天</button><button id="range" aria-pressed="false">一段時間</button>
-  <label for="d1" id="l1">日期</label><input type="date" id="d1">
-  <div id="end" hidden><label for="d2">到哪一天</label><input type="date" id="d2"></div>
-  <p id="err" role="alert"></p>
-  <button class="go" id="next">下一步</button>
-</section>
-<section id="c" hidden>
-  <h1>想幹嘛？（可複選）</h1>
-  <div id="chips"></div>
-  <label for="own">還想做什麼，寫在這裡</label><input id="own" maxlength="100" placeholder="例如：去夾娃娃">
-  <p id="err2" role="alert" style="color:#ff8f8f;min-height:1.6em"></p>
-  <button class="back" id="prev">回去改日期</button><button class="go" id="done">完成</button>
-</section>
-<section id="n" hidden>
-  <h1>有什麼想說的？</h1>
-  <label for="memo">備註（可不填）</label><textarea id="memo" rows="4" maxlength="200"></textarea>
-  <button class="go" id="send">看結果</button><button class="back" id="prev2">回上一步</button>
-</section>
-<section id="r" hidden>
-  <h1>約定成立</h1>
-  <dl><dt>日期</dt><dd id="rd"></dd><dt>行程</dt><dd id="rp"></dd><dt id="mt">備註</dt><dd id="rm"></dd></dl>
-  <div class="seal" aria-hidden="true">約</div>
-  <p class="end">截圖傳給我，不准反悔</p>
-</section>
-<section id="x" hidden>
-  <h1>沒問題</h1>
-  <p>謝謝你誠實告訴我。</p>
-</section>
+
+<main id="maker" hidden>
+  <header>
+    <h1>做一張會互動的邀請函</h1>
+    <p>填好、傳連結，對方選完日期和行程再回傳給你。免註冊。</p>
+  </header>
+  <div class="cols">
+    <form id="form" autocomplete="off" novalidate>
+      <div class="lab" id="occLab">要約什麼？</div>
+      <div class="chips" id="occ" role="group" aria-labelledby="occLab"></div>
+      <div class="two">
+        <div><label for="from">你的名字</label><input id="from" maxlength="20" placeholder="必填"></div>
+        <div><label for="to">邀請誰</label><input id="to" maxlength="20" placeholder="約一群人可留空"></div>
+      </div>
+      <label for="q">邀請的問題</label><input id="q" maxlength="40">
+      <div class="lab" id="themeLab">風格</div>
+      <div class="chips" id="theme" role="group" aria-labelledby="themeLab"></div>
+
+      <details>
+        <summary>更多設定（時間、地點、行程選項）</summary>
+        <label for="msg">想對對方說的話</label><textarea id="msg" rows="2" maxlength="120"></textarea>
+        <label for="date">日期（可以加好幾天）</label>
+        <div class="add"><input type="date" id="date"><button type="button" id="addDate">加入</button></div>
+        <div class="chips" id="dates" style="margin-top:12px"></div>
+        <p class="hint" id="dateHint" role="status"></p>
+        <label for="time">時間</label><input type="time" id="time">
+        <label for="place">地點</label><input id="place" maxlength="60" placeholder="例如：捷運中山站 2 號出口">
+        <label for="acts">行程選項（用頓號或逗號分開）</label><textarea id="acts" rows="3" maxlength="200"></textarea>
+        <label class="check"><input type="checkbox" id="play"><span>調皮模式：按「不要」會先撒嬌三次，第四次就會接受</span></label>
+      </details>
+
+      <p class="err" id="formErr" role="alert"></p>
+      <div class="acts">
+        <button class="go" type="submit">產生邀請連結</button>
+        <button type="button" id="try">先試玩</button>
+      </div>
+      <div id="share" hidden>
+        <label for="link" style="margin-top:0">邀請連結做好了</label><input id="link" readonly>
+        <div class="acts"><button type="button" class="go" id="shareGo">傳給對方</button><button type="button" id="copy">複製連結</button></div>
+        <p class="hint" id="groupHint">約一群人：把這條連結貼到群組，每個人各自填。收到回覆後，貼到下面的「統計回覆」。</p>
+        <p class="hint">內容都存在連結裡，拿到連結的人就看得到，請不要寫私密資料。</p>
+        <p class="hint" id="localWarn" hidden>你現在是直接開啟電腦裡的檔案，這個連結別人打不開。請從網站上製作。</p>
+      </div>
+    </form>
+    <div class="look" aria-hidden="true">
+      <div class="pet" id="lookPet"></div>
+      <p class="who" id="lookWho"></p>
+      <h2 id="lookQ"></h2>
+      <span class="fake go">好呀</span><span class="fake">不要</span>
+    </div>
+  </div>
+  <details id="tally">
+    <summary>統計回覆（約一群人用）</summary>
+    <label for="paste">把大家傳回來的訊息貼在這裡，可以一次貼很多則</label>
+    <textarea id="paste" rows="4" placeholder="直接貼上整段訊息，會自動找出裡面的連結"></textarea>
+    <p class="hint">只貼同一場的回覆。同一個名字回覆兩次，以最後一次為準。</p>
+    <div id="sum" aria-live="polite"></div>
+    <div class="acts" id="sumActs" hidden><button type="button" class="go" id="copySum">複製統計結果</button><button type="button" id="clearSum">清空</button></div>
+  </details>
 </main>
+
+<div id="previewBar" hidden><span>試玩中</span><button id="edit">回去編輯</button></div>
+<main id="invite" hidden>
+  <div class="pet" id="pet" aria-hidden="true"></div>
+  <div id="bar" aria-hidden="true"><i></i></div>
+  <section id="a">
+    <p class="who" id="who"></p>
+    <h1 id="ask" tabindex="-1"></h1>
+    <p class="msg" id="showMsg"></p>
+    <p class="facts" id="facts"></p>
+    <div class="row"><button class="go" id="yes">好呀</button><button id="no">不要</button></div>
+  </section>
+  <section id="b" hidden>
+    <h1 id="dayTitle" tabindex="-1"></h1>
+    <div class="chips" id="vote"></div>
+    <div id="free">
+    <div class="row"><button id="one" aria-pressed="true">就一天</button><button id="range" aria-pressed="false">一段時間</button></div>
+    <label for="d1" id="l1">日期</label><input type="date" id="d1">
+    <div id="end" hidden><label for="d2">到哪一天</label><input type="date" id="d2"></div>
+    <div id="timeBox"><label for="t1">幾點（可不填）</label><input type="time" id="t1"></div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go wide" id="next">下一步</button><button class="back wide" data-back>回上一步</button>
+  </section>
+  <section id="c" hidden>
+    <h1 tabindex="-1">想做什麼？可複選</h1>
+    <div class="chips" id="chips"></div>
+    <label for="own">還想做什麼，寫在這裡</label><input id="own" maxlength="100" placeholder="例如：去夾娃娃">
+    <p class="err" id="err2" role="alert"></p>
+    <button class="go wide" id="done">下一步</button><button class="back wide" data-back>回上一步</button>
+  </section>
+  <section id="n" hidden>
+    <h1 id="lastTitle" tabindex="-1"></h1>
+    <div id="nameBox"><label for="name">怎麼稱呼你？</label><input id="name" maxlength="20" placeholder="名字或綽號都可以" aria-describedby="nameHint"><p class="hint" id="nameHint" style="text-align:left"></p></div>
+    <label for="memo" id="memoLab"></label><textarea id="memo" rows="4" maxlength="200" placeholder="例如：我不吃辣"></textarea>
+    <p class="err" id="err3" role="alert"></p>
+    <button class="go wide" id="send">完成</button><button class="back wide" data-back>回上一步</button>
+  </section>
+  <section id="r" hidden>
+    <div class="paper">
+      <h1 id="rTitle" tabindex="-1"></h1>
+      <dl id="facts2"></dl>
+      <div class="seal" id="seal" aria-hidden="true">約</div>
+    </div>
+    <button class="go wide" id="reply">把回覆傳給對方</button>
+    <button class="wide" id="ics">加到行事曆</button>
+    <button class="wide" id="img">存成圖片</button>
+    <button class="back wide" id="redo">修改回覆</button>
+  </section>
+  <section id="x" hidden>
+    <h1 tabindex="-1">沒問題</h1>
+    <p class="msg" id="noMsg">謝謝你誠實告訴我。</p>
+    <div id="noNameBox"><label for="noName">怎麼稱呼你？</label><input id="noName" maxlength="20" placeholder="名字或綽號都可以"><p class="err" id="err4" role="alert"></p></div>
+    <button class="wide" id="replyNo">把回覆傳給對方</button><button class="back wide" id="regret">我改變主意了</button>
+  </section>
+  <section id="bad" hidden>
+    <h1 tabindex="-1">這個連結打不開</h1>
+    <p class="msg">連結可能沒有複製完整，請對方再傳一次。</p>
+  </section>
+  <button class="go wide" id="toTally" hidden style="margin-top:12px">加進統計</button>
+  <a id="mine" href="#">我也要做一張邀請函</a>
+</main>
+<div id="toast" role="status"></div>
+
 <script>
 const $=i=>document.getElementById(i);
-let n=0,isRange=false,timer;
-function show(id){
-  ['a','b','c','n','r','x'].forEach(s=>$(s).hidden=s!==id);
-  clearInterval(timer);
-  document.querySelector('#bar i').style.width=({a:0,b:25,c:50,n:75,r:100,x:0})[id]+'%';
+const OCC={
+  date:{n:'約會',pet:'👉👈',q:'要不要跟我出去？',seal:'約',theme:'gold',play:true,acts:'你安排行程、我安排行程、吃好料、看電影、喝咖啡、看夜景、逛街'},
+  friends:{n:'朋友聚會',pet:'🍻',q:'好久不見，出來聚一下？',seal:'聚',theme:'milktea',play:true,acts:'吃飯、唱歌、桌遊、喝一杯、爬山、看展、打球'},
+  birthday:{n:'生日',pet:'🎂',q:'要不要來我的生日聚會？',seal:'賀',theme:'bubble',play:false,acts:'一起吃飯、切蛋糕、唱歌、拍照、續攤'},
+  family:{n:'家庭聚餐',pet:'🍲',q:'找一天全家一起吃飯？',seal:'家',theme:'milktea',play:false,acts:'中式合菜、火鍋、日本料理、在家煮、飯後散步'},
+  team:{n:'同事聚餐',pet:'🥂',q:'要不要參加這次聚餐？',seal:'聚',theme:'milktea',play:false,acts:'午餐、晚餐、下午茶、逛街、唱歌、出去玩'}
+};
+const THEMES={gold:'黑金',bubble:'粉紅泡泡',milktea:'奶茶'};
+const FIELDS=['from','to','q','msg','time','place','acts'];
+const DRAFT='hangout-draft-2',REPLIES='hangout-replies';
+
+/* ---------- 共用 ---------- */
+// 資料放在網址 # 後面，瀏覽器不會把這段送到伺服器
+function encode(o){
+  let s='';new TextEncoder().encode(JSON.stringify(o)).forEach(b=>s+=String.fromCharCode(b));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decode(s){
+  const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  if(!o||typeof o!=='object')throw Error('bad data');
+  return o;
+}
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T00:00'))?v:'';
+const isTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
+const dateList=v=>Array.isArray(v)?[...new Set(v.map(isDate).filter(Boolean))].sort().slice(0,10):[];
+// 連結可能被改過，所有欄位都要重新檢查
+function clean(o){
+  return {from:str(o.from,20),to:str(o.to,20),q:str(o.q,40),msg:str(o.msg,120),place:str(o.place,60),
+    dates:dateList(o.dates),date:'',time:isTime(o.time),acts:str(o.acts,200),play:o.play===true,
+    occ:has(OCC,o.occ)?o.occ:'date',theme:has(THEMES,o.theme)?o.theme:'gold'};
+}
+function cleanAnswer(o){
+  return {name:str(o.name,20),ok:o.ok===true,d1:isDate(o.d1),d2:isDate(o.d2),dates:dateList(o.dates),time:isTime(o.time),list:str(o.list,400),memo:str(o.memo,200)};
+}
+const baseUrl=()=>location.href.split('#')[0];
+const today=()=>{const t=new Date();return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=v=>new Date(v+'T00:00').toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+const when=(d1,d2,time)=>nice(d1)+(d2?'\n至 '+nice(d2):'')+(time?'\n'+time:'');
+const split=s=>[...new Set(s.split(/[、,，\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,20);
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim();
+}
+function setPet(el,t){el.textContent=t;el.classList.toggle('small',t==='👉👈')}
+let toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+async function copyText(text,ok){
+  let done=false;
+  try{await navigator.clipboard.writeText(text);done=true}catch{
+    const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(t);t.select();
+    try{done=document.execCommand('copy')}catch{}
+    t.remove();
+  }
+  if(done)toast(ok);else prompt('請手動複製：',text);
+}
+async function shareText(text,url,ok){
+  if(navigator.share){
+    try{await navigator.share({text,url});return}catch(e){if(e.name==='AbortError')return}
+  }
+  copyText(text+'\n'+url,ok);
+}
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+
+/* ---------- 製作頁 ---------- */
+let occ='date',theme='gold',dates=[];
+function press(box,key){[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key))}
+function pickOcc(k){
+  const old=OCC[occ],o=OCC[k];
+  // 只覆蓋使用者沒改過的內容
+  if(!$('q').value||$('q').value===old.q)$('q').value=o.q;
+  if(!$('acts').value||$('acts').value===old.acts)$('acts').value=o.acts;
+  if($('play').checked===old.play)$('play').checked=o.play;
+  if(theme===old.theme)theme=o.theme;
+  occ=k;refresh();
+}
+function readForm(){
+  const o={occ,theme,dates,play:$('play').checked};
+  FIELDS.forEach(f=>o[f]=$(f).value.trim());
+  return o;
+}
+function addDate(){
+  const v=$('date').value;
+  if(!v)return true;
+  if(v<today()){$('formErr').textContent='這個日期已經過去了';return false}
+  if(!dates.includes(v)&&dates.length>=10){$('formErr').textContent='最多放 10 天';return false}
+  dates=dateList([...dates,v]);$('date').value='';$('formErr').textContent='';refresh();return true;
+}
+function drawDates(){
+  $('dates').replaceChildren(...dates.map(d=>{
+    const b=document.createElement('button');b.type='button';b.textContent=nice(d)+' ✕';b.setAttribute('aria-label','移除 '+nice(d));
+    b.onclick=()=>{dates=dates.filter(x=>x!==d);refresh()};return b;
+  }));
+  $('dateHint').textContent=['不加日期，就由對方自己選。','日期就定這一天。再加幾天，就會變成讓大家勾選。'][dates.length]||'大家可以勾選哪幾天有空。';
+}
+function refresh(){
+  drawDates();
+  press($('occ'),occ);press($('theme'),theme);setTheme(theme);
+  setPet($('lookPet'),OCC[occ].pet);
+  $('lookWho').textContent=whoText(readForm());
+  $('lookQ').textContent=$('q').value||OCC[occ].q;
+  $('share').hidden=true; // 內容改了，舊連結就不再顯示
+  try{localStorage.setItem(DRAFT,JSON.stringify(readForm()))}catch{}
+}
+const whoText=c=>(c.to?c.to+'，':'')+(c.from?c.from+(c.to?' 想約你':' 想約大家'):'');
+function checkForm(){
+  if(!addDate()){document.querySelector('details').open=true;$('date').focus();return null}
+  const o=readForm();let m='',f;
+  if(!o.from){m='請填你的名字，對方才知道是誰約的';f='from'}
+  else if(!split(o.acts).length){m='行程選項至少要有一個';f='acts'}
+  $('formErr').textContent=m;
+  if(m){if(f!=='from')document.querySelector('details').open=true;$(f).focus();return null}
+  if(!o.q)o.q=OCC[occ].q;
+  return o;
+}
+function startMaker(){
+  $('maker').hidden=false;$('invite').hidden=true;$('previewBar').hidden=true;
+  document.title='做一張會互動的邀請函';
+  refresh();
+}
+function initMaker(){
+  const add=(box,k,label,fn)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=label;b.onclick=fn;box.appendChild(b)};
+  Object.keys(OCC).forEach(k=>add($('occ'),k,OCC[k].n,()=>pickOcc(k)));
+  Object.keys(THEMES).forEach(k=>add($('theme'),k,THEMES[k],()=>{theme=k;refresh()}));
+  [...$('theme').children].forEach(b=>{const i=document.createElement('i');i.className='dot';i.dataset.theme=b.dataset.k;b.prepend(i)});
+  $('date').min=today();
+  let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT))}catch{}
+  if(d&&typeof d==='object'){
+    d=clean(d);occ=d.occ;theme=d.theme;$('play').checked=d.play;
+    FIELDS.forEach(f=>$(f).value=d[f]);
+    dates=d.dates.filter(x=>x>=today());
+  }else{$('q').value=OCC.date.q;$('acts').value=OCC.date.acts;$('play').checked=true}
+  $('form').oninput=e=>{if(e.target.id!=='link')refresh()};
+  $('addDate').onclick=()=>{if(!$('date').value)$('date').focus();else addDate()};
+  $('date').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addDate()}};
+  try{$('paste').value=localStorage.getItem(REPLIES)||''}catch{}
+  $('tally').open=!!$('paste').value;
+  $('paste').oninput=drawTally;drawTally();
+  $('copySum').onclick=()=>copyText(sumText,'已複製，可以貼回群組');
+  $('clearSum').onclick=()=>{if(confirm('要清空所有貼上的回覆嗎？')){$('paste').value='';drawTally()}};
+  $('form').onsubmit=e=>{
+    e.preventDefault();const o=checkForm();if(!o)return;
+    $('link').value=baseUrl()+'#i='+encode(o);
+    $('share').hidden=false;$('groupHint').hidden=!!o.to;$('localWarn').hidden=location.protocol.startsWith('http');
+    $('share').scrollIntoView({block:'nearest'});$('shareGo').focus({preventScroll:true});
+  };
+  $('link').onfocus=()=>$('link').select();
+  $('copy').onclick=()=>copyText($('link').value,'已複製連結');
+  $('shareGo').onclick=()=>shareText($('from').value.trim()+' 傳了一張邀請給你',$('link').value,'已複製，貼給對方就可以了');
+  $('try').onclick=()=>{const o=checkForm();if(o)startInvite(clean(o),true)};
+  $('edit').onclick=()=>{clearNags();startMaker();scrollTo(0,0)};
+  startMaker();
+}
+
+/* ---------- 統計回覆 ---------- */
+let sumText='';
+function readReplies(text){
+  const people=new Map();let bad=0;
+  for(const m of text.matchAll(/#r=([\w-]+)/g)){
+    try{
+      const o=decode(m[1]),c=clean(o.c),a=cleanAnswer(o.a),name=(a.name||c.to).trim()||'沒留名字';
+      people.delete(name);people.set(name,{...a,name});
+    }catch{bad++}
+  }
+  return {people:[...people.values()],bad};
+}
+// 日期區間要拆成一天一天才能一起比
+function daysOf(a){
+  if(a.dates.length)return a.dates;
+  if(!a.d1)return [];
+  const out=[],d=new Date(a.d1+'T12:00'),end=a.d2||a.d1;
+  while(out.length<60){const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(v>end)break;out.push(v);d.setDate(d.getDate()+1)}
+  return out;
+}
+function count(people,items){
+  const m=new Map();
+  people.forEach(a=>new Set(items(a)).forEach(k=>m.set(k,[...(m.get(k)||[]),a.name])));
+  return [...m].sort((x,y)=>y[1].length-x[1].length||(x[0]<y[0]?-1:1));
+}
+function drawTally(){
+  const text=$('paste').value,{people,bad}=readReplies(text),box=$('sum');
+  try{text?localStorage.setItem(REPLIES,text):localStorage.removeItem(REPLIES)}catch{}
+  const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(cls)e.className=cls;return e};
+  box.replaceChildren();$('sumActs').hidden=!people.length;sumText='';
+  if(bad)box.append(el('p','有 '+bad+' 則連結不完整，請對方再傳一次。','err'));
+  if(!people.length){if(text.trim()&&!bad)box.append(el('p','沒有找到回覆連結，要連同網址一起貼上。','err'));return}
+  const yes=people.filter(a=>a.ok),no=people.filter(a=>!a.ok),lines=[];
+  const line=t=>{box.append(el('p',t));lines.push(t)};
+  box.append(el('h2','誰會來'));
+  line('會來 '+yes.length+' 人'+(yes.length?'：'+yes.map(a=>a.name).join('、'):''));
+  if(no.length)line('不來 '+no.length+' 人：'+no.map(a=>a.name).join('、'));
+  const chart=(title,rows,label)=>{
+    if(!rows.length)return;
+    box.append(el('h2',title));lines.push('',title);
+    rows.forEach(([k,names])=>{
+      const top=names.length===rows[0][1].length,d=el('div','',top?'bar top':'bar'),head=el('div'),i=el('i');
+      head.append(el('b',label(k)),el('span',names.length+' / '+yes.length+' 人'));
+      i.style.width=names.length/yes.length*100+'%';
+      d.append(head,i,el('small',names.join('、')));box.append(d);
+      lines.push(label(k)+'：'+names.length+' 人（'+names.join('、')+'）');
+    });
+  };
+  chart('哪天最多人可以',count(yes,daysOf).slice(0,10),nice);
+  chart('想做什麼',count(yes,a=>a.list.split('\n').filter(Boolean)).slice(0,10),k=>k);
+  const memos=yes.filter(a=>a.memo);
+  if(memos.length){box.append(el('h2','留言'));lines.push('','留言');memos.forEach(a=>line(a.name+'：'+a.memo))}
+  sumText=lines.join('\n');
+}
+
+/* ---------- 邀請頁 ---------- */
+let cfg,ans,preview=false,refused=0,isRange=false,nagTimer,step='a';
+const PROGRESS={a:0,b:25,c:50,n:75,r:100,x:0,bad:0};
+function clearNags(){clearInterval(nagTimer);document.querySelectorAll('.nag').forEach(e=>e.remove())}
+function nag(t){
+  const e=document.createElement('span');e.className='nag';e.setAttribute('aria-hidden','true');e.textContent=t;
+  e.style.left=5+Math.random()*65+'vw';e.style.top=6+Math.random()*84+'vh';
+  document.body.appendChild(e);setTimeout(()=>e.remove(),1800);
+}
+function burst(times,ms,pick){
+  clearInterval(nagTimer);let i=0;
+  nagTimer=setInterval(()=>{nag(pick(i));if(++i>=times)clearInterval(nagTimer)},ms);
+}
+function show(id,focus=true){
+  step=id;clearNags();
+  Object.keys(PROGRESS).forEach(s=>$(s).hidden=s!==id);
+  document.querySelector('#bar i').style.width=PROGRESS[id]+'%';
+  $('bar').hidden=['x','bad'].includes(id);
   const p=$('pet');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
-  document.querySelectorAll('.nag').forEach(e=>e.remove());
-  if(id==='b')timer=setInterval(nag,1100);
+  if(focus){$(id).querySelector('h1').focus({preventScroll:true});scrollTo(0,0)}
 }
-function nag(){
-  const e=document.createElement('span');
-  e.className='nag';
-  e.textContent=['快點啦','拖拖拉拉','🐷🐷🐷'][Math.random()*3|0];
-  e.style.left=5+Math.random()*60+'vw';
-  e.style.top=8+Math.random()*80+'vh';
-  document.body.appendChild(e);
-  setTimeout(()=>e.remove(),1800);
-}
-$('no').onclick=()=>{
-  if(n<3){
-    $('pet').textContent=['😜','😢','🤡'][n];
-    $('no').textContent=['再想一下','真的嗎？','最後一次喔'][n];
-    $('no').style.transform=`translate(${[-50,40,0][n]}px,${[45,60,0][n]}px)`;
-    clearInterval(timer);
-    let i=0;
-    timer=setInterval(()=>{
-      const e=document.createElement('span');
-      e.className='nag';
-      e.textContent=i++%2?'拜託':'😭';
-      e.style.left=Math.random()*80+'vw';
-      e.style.top=Math.random()*90+'vh';
-      document.body.appendChild(e);
-      setTimeout(()=>e.remove(),1800);
-    },120);
-    n++;
-  }else show('x');
-};
-$('yes').onclick=()=>{$('pet').textContent='🥵';show('b')};
+const flow=()=>cfg.date?['a','c','n','r']:['a','b','c','n','r'];
+const move=d=>show(flow()[flow().indexOf(step)+d]);
 function mode(r){
-  isRange=r;
-  $('one').setAttribute('aria-pressed',!r);
-  $('range').setAttribute('aria-pressed',r);
-  $('end').hidden=!r;
-  $('l1').textContent=r?'從哪一天':'日期';
+  isRange=r;$('one').setAttribute('aria-pressed',!r);$('range').setAttribute('aria-pressed',r);
+  $('end').hidden=!r;$('timeBox').hidden=r;$('l1').textContent=r?'從哪一天':'日期';
 }
-$('one').onclick=()=>mode(false);
-$('range').onclick=()=>mode(true);
-const t=new Date();
-$('d1').min=$('d2').min=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-$('next').onclick=()=>{
-  const a=$('d1').value,b=$('d2').value;
-  let m='';
-  if(!a||(isRange&&!b))m='日期還沒選完喔';
-  else if(a<$('d1').min)m='這天已經過去了';
-  else if(isRange&&b<a)m='結束日要在開始日之後';
-  $('err').textContent=m;
-  if(!m)show('c');
-};
-['你安排行程','我安排行程','吃好料','看電影','喝咖啡','看夜景','逛街'].forEach(v=>{
-  const b=document.createElement('button');
-  b.className='chip';b.textContent=v;b.setAttribute('aria-pressed','false');
-  b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
-  $('chips').appendChild(b);
-});
-$('prev').onclick=()=>show('b');
-$('done').onclick=()=>{
-  const list=[...document.querySelectorAll('.chip[aria-pressed="true"]')].map(c=>c.textContent);
-  const own=$('own').value.trim();
-  if(own)list.push(own);
-  if(!list.length){$('err2').textContent='至少選一個，或自己寫一個';return}
-  const f=v=>new Date(v+'T00:00').toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-  $('rd').textContent=isRange?f($('d1').value)+'\n至 '+f($('d2').value):f($('d1').value);
-  $('rp').textContent=list.join('\n');
-  show('n');
-};
-$('prev2').onclick=()=>show('c');
-$('send').onclick=()=>{
-  const m=$('memo').value.trim();
-  $('rm').textContent=m;
-  $('mt').hidden=$('rm').hidden=!m;
-  show('r');
-};
+function resetNo(){refused=0;$('no').textContent='不要';$('no').style.transform=''}
+function openInvite(c){
+  cfg=c;$('maker').hidden=true;$('invite').hidden=false;$('previewBar').hidden=!preview;$('mine').hidden=preview;
+  setTheme(c.theme);setPet($('pet'),OCC[c.occ].pet);$('seal').textContent=OCC[c.occ].seal;
+}
+function toggle(label,value){
+  const b=document.createElement('button');b.textContent=label;b.dataset.v=value;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return b;
+}
+const pressed=id=>[...$(id).querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v);
+function startInvite(c,isPreview){
+  preview=isPreview;
+  // 一天＝已定案；兩天以上＝讓對方勾；沒有＝對方自己選
+  const left=c.dates.filter(d=>d>=today()),late=c.dates.length&&!left.length;
+  c.dates=left;c.date=left.length===1?left[0]:'';
+  openInvite(c);resetNo();mode(false);
+  document.title=c.from?whoText({from:c.from,to:c.to&&' '}).replace(/^ ，/,''):'你收到一張邀請';
+  $('who').textContent=whoText(c);$('ask').textContent=c.q||OCC[c.occ].q;
+  $('showMsg').textContent=c.msg;$('showMsg').hidden=!c.msg;
+  const f=[late?'原本的日期已經過了，請重新選一天':'',c.date?when(c.date,'',c.time):c.time,c.place].filter(Boolean).join('\n');
+  $('facts').textContent=f;$('facts').hidden=!f;
+  const voting=c.dates.length>1;
+  $('dayTitle').textContent=voting?'哪幾天可以？可複選':'哪天有空？';
+  $('free').hidden=voting;$('vote').hidden=!voting;$('noNameBox').hidden=!!c.to;
+  $('vote').replaceChildren(...c.dates.map(d=>toggle(nice(d),d)));
+  ['d1','d2','own','name','noName','memo'].forEach(i=>$(i).value='');
+  ['err','err2','err3','err4'].forEach(i=>$(i).textContent='');
+  $('d1').min=$('d2').min=today();$('t1').value=c.time;$('nameBox').hidden=!!c.to;
+  const host=c.from||'對方';
+  $('lastTitle').textContent=c.to?'有什麼想跟'+host+'說的？':'最後，留個名字';
+  $('nameHint').textContent='這樣'+host+'才知道是誰答應了';
+  $('memoLab').textContent=c.to?'留言（可不填）':'想跟'+host+'說的話（可不填）';
+  $('chips').replaceChildren(...split(c.acts||OCC[c.occ].acts).map(v=>toggle(v,v)));
+  show('a',isPreview);
+}
+function facts(){
+  const f=[];
+  if(cfg.from||ans.name)f.push(['邀請',[cfg.from,ans.name].filter(Boolean).join(' × ')]);
+  if(ans.d1)f.push(['日期',when(ans.d1,ans.d2,ans.time)]);
+  else if(ans.dates.length)f.push(['可以的日期',ans.dates.map(nice).join('\n')],...(ans.time?[['時間',ans.time]]:[]));
+  if(cfg.place)f.push(['地點',cfg.place]);
+  if(ans.list)f.push(['行程',ans.list]);
+  if(ans.memo)f.push(['備註',ans.memo]);
+  return f;
+}
+const resultTitle=()=>ans.d1?'約定成立':'選好了';
+function drawResult(){
+  $('rTitle').textContent=resultTitle();$('ics').hidden=$('seal').hidden=!ans.d1; // 日期還沒定案就不蓋章
+  $('facts2').replaceChildren(...facts().flatMap(([k,v])=>{
+    const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return [t,d];
+  }));
+}
+// 發起人打開對方回傳的連結
+function startReply(c,a){
+  ans=a;openInvite(c);
+  $('reply').hidden=$('redo').hidden=$('replyNo').hidden=$('regret').hidden=true;
+  $('mine').textContent='再做一張邀請函';$('noNameBox').hidden=true;
+  $('toTally').hidden=!!c.to;
+  $('toTally').onclick=()=>{
+    try{localStorage.setItem(REPLIES,((localStorage.getItem(REPLIES)||'')+'\n'+location.href).trim())}catch{toast('這個瀏覽器不能存資料，請改用貼上');return}
+    location.href=baseUrl()+'#tally';
+  };
+  const who=a.name||'對方';
+  document.title=who+' 回覆了你的邀請';
+  if(a.ok&&(a.d1||a.dates.length)){drawResult();if(!a.d1)$('rTitle').textContent=who+' 選好了';show('r',false);$('ics').classList.toggle('go',!!c.to)}
+  else{
+    $('x').querySelector('h1').textContent=who+' 這次不方便';
+    $('noMsg').textContent='下次再約吧。';show('x',false);
+  }
+}
+function sendReply(){
+  if(preview){toast('試玩中，正式邀請才能回傳');return}
+  const {from,to,place,occ,theme}=cfg;
+  const url=baseUrl()+'#r='+encode({c:{from,to,place,occ,theme},a:ans});
+  const text=ans.ok?[(ans.name||'我')+' 答應了！',...facts().slice(1).map(([k,v])=>k+'：'+v.replace(/\n/g,k==='日期'?' ':'、'))].join('\n')
+    :(ans.name?ans.name+'：':'')+'謝謝你約我，這次不方便。';
+  shareText(text,url,'已複製，貼回去給對方就可以了');
+}
+function initInvite(){
+  $('yes').onclick=()=>{setPet($('pet'),OCC[cfg.occ].pet==='👉👈'?'🥰':OCC[cfg.occ].pet);move(1)};
+  $('no').onclick=()=>{
+    if(cfg.play&&refused<3){
+      const i=refused++;
+      setPet($('pet'),['😜','😢','🤡'][i]);
+      $('no').textContent=['再想一下','真的嗎？','最後一次喔'][i];
+      $('no').style.transform=`translate(${[-40,30,0][i]}px,${[45,60,0][i]}px)`;
+      burst(12,120,j=>j%2?'拜託':'😭');
+    }else{ans={name:cfg.to,ok:false,d1:'',d2:'',dates:[],time:'',list:'',memo:''};setPet($('pet'),'🙂');show('x')}
+  };
+  $('regret').onclick=()=>{resetNo();setPet($('pet'),OCC[cfg.occ].pet);show('a')};
+  $('one').onclick=()=>mode(false);$('range').onclick=()=>mode(true);
+  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>move(-1));
+  $('next').onclick=()=>{
+    if(cfg.dates.length>1){
+      const ok=pressed('vote').length;$('err').textContent=ok?'':'至少勾一天。都不行的話，回上一步按「不要」';
+      if(ok)move(1);return;
+    }
+    const a=$('d1').value,b=$('d2').value;let m='';
+    if(!a||(isRange&&!b))m='日期還沒選完喔';
+    else if(a<today())m='這天已經過去了';
+    else if(isRange&&b<=a)m='結束日要在開始日之後';
+    $('err').textContent=m;if(!m)move(1);
+  };
+  const picks=()=>pressed('chips').concat($('own').value.trim()||[]);
+  $('done').onclick=()=>{const ok=picks().length;$('err2').textContent=ok?'':'至少選一個，或自己寫一個';if(ok)move(1)};
+  $('send').onclick=()=>{
+    const name=cfg.to||$('name').value.trim();
+    $('err3').textContent=name?'':'還沒留名字喔';if(!name){$('name').focus();return}
+    const voting=cfg.dates.length>1;
+    ans={name,ok:true,dates:voting?pressed('vote'):[],d1:voting?'':cfg.date||$('d1').value,d2:!voting&&!cfg.date&&isRange?$('d2').value:'',
+      time:cfg.date||voting?cfg.time:isRange?'':$('t1').value,list:picks().join('\n'),memo:$('memo').value.trim()};
+    drawResult();move(1);
+  };
+  $('redo').onclick=()=>show(flow()[1]);
+  $('reply').onclick=sendReply;
+  $('replyNo').onclick=()=>{
+    ans.name=cfg.to||$('noName').value.trim();
+    $('err4').textContent=ans.name?'':'還沒留名字喔';
+    if(ans.name)sendReply();else $('noName').focus();
+  };
+  $('ics').onclick=()=>download(new Blob([makeIcs()],{type:'text/calendar;charset=utf-8'}),'約定.ics');
+  $('img').onclick=saveImage;
+}
+function makeIcs(){
+  const esc=s=>s.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
+  const p=n=>String(n).padStart(2,'0'),day=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  const s=new Date(ans.d1+'T'+(ans.time||'00:00')),e=new Date(ans.time?s:(ans.d2||ans.d1)+'T00:00');
+  let span;
+  if(ans.time){e.setHours(e.getHours()+2);const f=d=>day(d)+'T'+p(d.getHours())+p(d.getMinutes())+'00';span=['DTSTART:'+f(s),'DTEND:'+f(e)]}
+  else{e.setDate(e.getDate()+1);span=['DTSTART;VALUE=DATE:'+day(s),'DTEND;VALUE=DATE:'+day(e)]}
+  const title=OCC[cfg.occ].n+'：'+[cfg.from,ans.name].filter(Boolean).join(' × ');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hangout//ZH','BEGIN:VEVENT','UID:'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@hangout',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),...span,'SUMMARY:'+esc(title),'LOCATION:'+esc(cfg.place),
+    'DESCRIPTION:'+esc([ans.list,ans.memo].filter(Boolean).join('\n')),'END:VEVENT','END:VCALENDAR']
+    .map(l=>l.replace(/.{18}(?=.)/gu,'$&\r\n ')).join('\r\n')+'\r\n';
+}
+async function saveImage(){
+  try{await document.fonts.ready}catch{}
+  const W=1080,font=(px,w=400)=>`${w} ${px}px "Noto Serif TC","Songti TC","PMingLiU",serif`;
+  const cv=document.createElement('canvas'),g=cv.getContext('2d');
+  const wrap=t=>t.split('\n').flatMap(line=>{
+    const out=[];let cur='';
+    for(const ch of line){if(g.measureText(cur+ch).width>800){out.push(cur);cur=ch}else cur+=ch}
+    return [...out,cur];
+  });
+  g.font=font(46);
+  const rows=facts().map(([k,v])=>[k,wrap(v)]);
+  const H=Math.max(1350,rows.reduce((h,[,l])=>h+130+l.length*76,340)+320);
+  cv.width=W;cv.height=H;
+  g.fillStyle='#f3eee3';g.fillRect(0,0,W,H);
+  g.strokeStyle='#a8854a';g.lineWidth=3;g.strokeRect(40,40,W-80,H-80);
+  g.textAlign='center';g.fillStyle='#1a1713';g.font=font(68);g.fillText(resultTitle(),W/2,210);
+  g.fillRect(W/2-45,255,90,2);
+  let y=340;
+  rows.forEach(([k,l])=>{
+    g.font=font(32);g.fillStyle='#7a5c28';g.fillText(k,W/2,y);y+=70;
+    g.font=font(46);g.fillStyle='#1a1713';l.forEach(t=>{g.fillText(t,W/2,y);y+=76});y+=60;
+  });
+  if(ans.d1){
+  g.translate(W/2,H-190);g.rotate(-.14);
+  g.fillStyle='#8e2430';g.beginPath();g.arc(0,0,88,0,7);g.fill();
+  g.strokeStyle='#c0606a';g.lineWidth=4;g.beginPath();g.arc(0,0,74,0,7);g.stroke();
+  g.fillStyle='#f3eee3';g.font=font(76,700);g.textBaseline='middle';g.fillText(OCC[cfg.occ].seal,0,4);
+  }
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(!blob){toast('圖片產生失敗，請改用截圖');return}
+  const file=new File([blob],'約定.png',{type:'image/png'});
+  // 手機用分享選單才能直接存進相簿
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
+  }
+  download(blob,'約定.png');
+}
+
+/* ---------- 啟動 ---------- */
+initInvite();
+const hash=location.hash.match(/^#([ir])=(.+)$/);
+if(!hash){initMaker();if(location.hash==='#tally'){$('tally').open=true;$('tally').scrollIntoView()}}
+else try{
+  const o=decode(hash[2]);
+  if(hash[1]==='i')startInvite(clean(o),false);
+  else startReply(clean(o.c),cleanAnswer(o.a));
+}catch{openInvite(clean({}));show('bad',false)}
+addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
 </html>
