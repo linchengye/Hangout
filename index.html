@@ -571,7 +571,7 @@ function startReply(c,a){
 function sendReply(){
   if(preview){toast('試玩中，正式邀請才能回傳');return}
   const {from,to,place,occ,theme}=cfg;
-  const url=baseUrl()+'#r='+encode({c:{from,to,place,occ,theme},a:ans});
+  const url=new URL('reply.html',location.href).href+'#r='+encode({c:{from,to,place,occ,theme},a:ans});
   const text=ans.ok?[(ans.name||'我')+' 答應了！',...facts().slice(1).map(([k,v])=>k+'：'+v.replace(/\n/g,k==='日期'?' ':'、'))].join('\n')
     :(ans.name?ans.name+'：':'')+'謝謝你約我，這次不方便。';
   shareText(text,url,'已複製，貼回去給對方就可以了');
