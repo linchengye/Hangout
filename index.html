@@ -40,17 +40,17 @@ h1:focus{outline:none}
 h1,h2{font-weight:400;text-wrap:balance;overflow-wrap:anywhere}
 button,.btn{font:inherit;font-size:.95rem;letter-spacing:.1em;border:1px solid var(--line);border-radius:99px;padding:12px 26px;min-height:46px;margin:0;background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,transform .15s,box-shadow .25s}
 button:active{transform:scale(.96)}
-:is(button,input,textarea,a,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:is(button,input,textarea,select,a,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .go,button[aria-pressed=true]{background:linear-gradient(135deg,var(--go1),var(--go2));color:var(--go-ink);border-color:transparent;font-weight:700}
 .back{border-color:transparent;color:var(--dim);font-size:.88rem}
 .wide{display:block;width:100%}
 label,.lab{display:block;text-align:left;color:var(--dim);font-size:.9rem;letter-spacing:.08em;margin:22px 0 4px}
-input,textarea{font:inherit;font-size:1rem;color:var(--ink);background:transparent;width:100%;min-width:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}
+input,textarea,select{font:inherit;font-size:1rem;color:var(--ink);background:transparent;width:100%;min-width:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}
 textarea{border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical;margin-top:6px}
 ::placeholder{color:var(--dim);opacity:.75}
 .err{color:var(--err);min-height:1.6em;margin:10px 0;font-size:.92rem}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
-.chips button{padding:9px 17px;letter-spacing:.04em}
+.chips button{padding:9px 17px;letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
 
 /* 節慶裝飾：永遠在內容後面，不擋操作 */
 body{isolation:isolate}
@@ -70,6 +70,26 @@ body{isolation:isolate}
 #maker:not([hidden])~#deco .lantern{display:none}
 @media (max-width:760px){#maker:not([hidden])~#deco .fire{display:none}#maker:not([hidden])~#deco .trees{opacity:.35}}
 @keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+option{background:Canvas;color:CanvasText}
+/* 選可以的時段 */
+.day{margin:0 0 12px}
+#myDays{margin-top:16px}
+.day>button{width:100%}
+.hrs{border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin:10px 0 18px}
+.hrs .chips{gap:8px}
+#invite .hrs .chips button{padding:7px 13px;min-height:42px;font-size:.88rem}
+.span{display:flex;align-items:center;gap:12px;margin-top:10px;color:var(--dim)}
+.span select{flex:1}
+.hrs .back{min-height:42px;padding:6px 12px;margin-top:6px}
+
+#sendBox{margin-bottom:28px}
+#invite #sendBox h1{margin-bottom:28px}
+#sendBox .msg,#sentNote{margin:0 0 20px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 20px}
+.pick button{padding:7px 18px;min-height:42px;font-size:.88rem}
+.pick select{width:auto;flex:0 1 130px}
 
 /* 製作頁 */
 #maker{max-width:940px;margin:0 auto}
@@ -155,18 +175,22 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
       <div id="occBox" hidden><label for="occName">自己寫，想約什麼？</label><input id="occName" maxlength="20" placeholder="例如：看棒球、露營、吃拉麵"></div>
       <label for="from">你的名字</label><input id="from" maxlength="20" placeholder="必填">
       <label for="q">邀請的問題</label><input id="q" maxlength="40">
+      <label for="date">日期（可以加好幾天）</label>
+      <div class="add"><input type="date" id="date"><button type="button" id="addDate">加入</button></div>
+      <div class="chips" id="dates" style="margin-top:12px"></div>
+      <p class="hint" id="dateHint" role="status"></p>
+      <div class="two">
+        <div><label for="time">開始時間</label><select id="time"></select></div>
+        <div><label for="len">大約多久</label><select id="len"></select></div>
+      </div>
+      <p class="hint" id="timeHint"></p>
+      <label for="place">地點</label><input id="place" maxlength="60" placeholder="例如：捷運中山站 2 號出口">
       <div class="lab" id="themeLab">風格</div>
       <div class="chips" id="theme" role="group" aria-labelledby="themeLab"></div>
 
       <details>
-        <summary>更多設定（時間、地點、行程選項）</summary>
+        <summary>更多設定（想說的話、行程選項）</summary>
         <label for="msg">想對對方說的話</label><textarea id="msg" rows="2" maxlength="120"></textarea>
-        <label for="date">日期（可以加好幾天）</label>
-        <div class="add"><input type="date" id="date"><button type="button" id="addDate">加入</button></div>
-        <div class="chips" id="dates" style="margin-top:12px"></div>
-        <p class="hint" id="dateHint" role="status"></p>
-        <label for="time">時間</label><input type="time" id="time">
-        <label for="place">地點</label><input id="place" maxlength="60" placeholder="例如：捷運中山站 2 號出口">
         <label for="acts">行程選項（用頓號或逗號分開）</label><textarea id="acts" rows="3" maxlength="200"></textarea>
         <label class="check"><input type="checkbox" id="play"><span>調皮模式：按「不要」會先撒嬌三次，第四次就會接受</span></label>
       </details>
@@ -195,7 +219,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
     <summary>統計回覆</summary>
     <label for="paste">大家的回覆</label>
     <textarea id="paste" rows="4" placeholder="直接貼上整段訊息，會自動找出裡面的連結"></textarea>
-    <p class="hint">點開對方的回覆連結就會自動加進來，也可以把訊息貼在這裡。不同場會自動分開；同一場裡同一個名字回覆兩次，以最後一次為準。</p>
+    <p class="hint">點開對方的回覆連結就會自動加進來，也可以把訊息貼在這裡。不同場會自動分開；同一場裡同一個名字回覆兩次，以最後填寫的那次為準。</p>
     <div id="sum" aria-live="polite"></div>
     <div class="acts" id="sumActs" hidden><button type="button" class="go" id="copySum">複製統計結果</button><button type="button" id="clearSum">全部清空</button></div>
   </details>
@@ -214,12 +238,12 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
   </section>
   <section id="b" hidden>
     <h1 id="dayTitle" tabindex="-1"></h1>
-    <div class="chips" id="vote"></div>
+    <p class="facts" id="lenHint"></p>
+    <div id="vote"></div>
     <div id="free">
-    <div class="row"><button id="one" aria-pressed="true">就一天</button><button id="range" aria-pressed="false">一段時間</button></div>
-    <label for="d1" id="l1">日期</label><input type="date" id="d1">
-    <div id="end" hidden><label for="d2">到哪一天</label><input type="date" id="d2"></div>
-    <div id="timeBox"><label for="t1">幾點（可不填）</label><input type="time" id="t1"></div>
+    <label for="d1">選一天，按「加入」，可以加好幾天</label>
+    <div class="add"><input type="date" id="d1"><button id="addDay">加入</button></div>
+    <div id="myDays"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <button class="go wide" id="next">下一步</button><button class="back wide" data-back>回上一步</button>
@@ -236,24 +260,30 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
     <div id="nameBox"><label for="name">怎麼稱呼你？</label><input id="name" maxlength="20" placeholder="名字或綽號都可以" aria-describedby="nameHint"><p class="hint" id="nameHint" style="text-align:left"></p></div>
     <label for="memo" id="memoLab"></label><textarea id="memo" rows="4" maxlength="200" placeholder="例如：我不吃辣"></textarea>
     <p class="err" id="err3" role="alert"></p>
-    <button class="go wide" id="send">完成</button><button class="back wide" data-back>回上一步</button>
+    <button class="go wide" id="send">下一步</button><button class="back wide" data-back>回上一步</button>
   </section>
   <section id="r" hidden>
+    <div id="sendBox">
+      <h1 id="sendTitle" tabindex="-1">還差一步</h1>
+      <p class="msg" id="sendMsg"></p>
+      <button class="go wide" id="reply"></button>
+    </div>
+    <p class="msg" id="sentNote" role="status" hidden></p>
     <div class="paper">
       <h1 id="rTitle" tabindex="-1"></h1>
       <dl id="facts2"></dl>
       <div class="seal" id="seal" aria-hidden="true">約</div>
     </div>
-    <button class="go wide" id="reply">把回覆傳給對方</button>
     <button class="wide" id="ics">加到行事曆</button>
     <button class="wide" id="img">存成圖片</button>
+    <button class="wide" id="again">再傳一次</button>
     <button class="back wide" id="redo">修改回覆</button>
   </section>
   <section id="x" hidden>
     <h1 tabindex="-1">沒問題</h1>
     <p class="msg" id="noMsg">謝謝你誠實告訴我。</p>
     <div id="noNameBox"><label for="noName">怎麼稱呼你？</label><input id="noName" maxlength="20" placeholder="名字或綽號都可以"><p class="err" id="err4" role="alert"></p></div>
-    <button class="wide" id="replyNo">把回覆傳給對方</button><button class="back wide" id="regret">我改變主意了</button>
+    <button class="go wide" id="replyNo"></button><button class="back wide" id="regret">我改變主意了</button>
   </section>
   <section id="bad" hidden>
     <h1 tabindex="-1">這個連結打不開</h1>
@@ -276,7 +306,7 @@ const OCC={
   custom:{n:'自己寫',pet:'💌',q:'要不要一起出去？',seal:'約',play:false,acts:'吃飯、喝咖啡、拍照、逛街、都可以'}
 };
 const THEMES={gold:'黑金',dusk:'暮光綠',milktea:'奶茶',xmas:'聖誕節',newyear:'新年'};
-const FIELDS=['occName','from','q','msg','time','place','acts'];
+const FIELDS=['occName','from','q','msg','time','len','place','acts'];
 const DRAFT='hangout-draft-2',REPLIES='hangout-replies';
 
 /* ---------- 共用 ---------- */
@@ -292,18 +322,30 @@ function decode(s){
 }
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
-const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T00:00'))?v:'';
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T00:00'))&&new Date(v+'T00:00').getDate()===+v.slice(8)?v:'';
 const isTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
+// 一天從早上 6 點算到隔天早上 6 點（30 點），唱歌、跨年才不會被切成兩天
+const DAY=[6,30];
+const lenOf=v=>Math.min(12,Math.max(1,parseInt(v,10)||2));
+const hour=h=>(h>=24?'隔天 '+(h-24):h)+':00';
+const slotList=v=>Array.isArray(v)?v.filter(x=>Array.isArray(x)&&isDate(x[0])&&Number.isInteger(x[1])&&Number.isInteger(x[2])&&x[1]>=DAY[0]&&x[2]<=DAY[1]&&x[1]<x[2]).slice(0,10).map(x=>x.slice(0,3)):[];
+// 有開始時間就連結束時間一起寫；舊邀請沒填長度，就只寫開始時間
+const timeText=(t,c)=>!t||!c.hasLen?t:t+'–'+clock(+t.slice(0,2)+t.slice(3)/60+c.len)+'（約 '+c.len+' 小時）';
+// 沒選時段就是整天可以
+function slotText(a,d){
+  const x=a.slots.find(x=>x[0]===d);
+  return x?hour(x[1])+'–'+hour(x[2]):a.time||a.d2?'':'整天可以';
+}
 const dateList=v=>Array.isArray(v)?[...new Set(v.map(isDate).filter(Boolean))].sort().slice(0,10):[];
 // 舊連結的 bubble（粉紅泡泡）改用暮光綠
 // 連結可能被改過，所有欄位都要重新檢查
 function clean(o){
   return {from:str(o.from,20),to:str(o.to,20),q:str(o.q,40),msg:str(o.msg,120),place:str(o.place,60),
-    dates:dateList(o.dates),date:'',time:isTime(o.time),acts:str(o.acts,200),play:o.play===true,
+    dates:dateList(o.dates),date:'',time:isTime(o.time),len:lenOf(o.len),hasLen:o.len!=null,acts:str(o.acts,200),play:o.play===true,
     occ:has(OCC,o.occ)?o.occ:'date',occName:o.occ==='custom'?str(o.occName,20):'',k:str(o.k,12),theme:o.theme==='bubble'?'dusk':has(THEMES,o.theme)?o.theme:'gold'};
 }
 function cleanAnswer(o){
-  return {name:str(o.name,20),ok:o.ok===true,d1:isDate(o.d1),d2:isDate(o.d2),dates:dateList(o.dates),time:isTime(o.time),list:str(o.list,400),memo:str(o.memo,200)};
+  return {name:str(o.name,20),ok:o.ok===true,d1:isDate(o.d1),d2:isDate(o.d2),dates:dateList(o.dates),slots:slotList(o.slots),open:o.open===true,at:Number.isSafeInteger(o.at)&&o.at>0?o.at:0,time:isTime(o.time),list:str(o.list,400),memo:str(o.memo,200)};
 }
 const baseUrl=()=>location.href.split('#')[0];
 const today=()=>{const t=new Date();return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -347,12 +389,14 @@ async function copyText(text,ok){
     t.remove();
   }
   if(done)toast(ok);else prompt('請手動複製：',text);
+  return 'copied';
 }
+// 回傳 shared（已開分享選單送出）、copied（只複製了，還要自己貼）或空字串（取消）
 async function shareText(text,url,ok){
   if(navigator.share){
-    try{await navigator.share({text,url});return}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.share({text,url});return 'shared'}catch(e){if(e.name==='AbortError')return ''}
   }
-  copyText(text+'\n'+url,ok);
+  return copyText(text+'\n'+url,ok);
 }
 function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
@@ -395,6 +439,7 @@ function drawDates(){
   $('dateHint').textContent=['不加日期，就由對方自己選。','日期就定這一天。再加幾天，就會變成讓大家勾選。'][dates.length]||'大家可以勾選哪幾天有空。';
 }
 function refresh(){
+  $('timeHint').textContent=$('time').value?'對方會看到 '+timeText($('time').value,{hasLen:true,len:lenOf($('len').value)})+'，不用再選時間。':'開始時間不選，對方就能選自己幾點到幾點有空，再幫你找出最多人重疊的時段。';
   drawDates();
   press($('occ'),occ);press($('theme'),theme);setTheme(theme);
   $('occBox').hidden=occ!=='custom';
@@ -406,13 +451,13 @@ function refresh(){
 }
 const whoText=c=>c.from?c.from+' 想邀請你':'';
 function checkForm(){
-  if(!addDate()){document.querySelector('details').open=true;$('date').focus();return null}
+  if(!addDate()){$('date').focus();return null}
   const o=readForm();let m='',f;
   if(occ==='custom'&&!o.occName){m='寫一下想約什麼';f='occName'}
   else if(!o.from){m='請填你的名字，對方才知道是誰約的';f='from'}
   else if(!split(o.acts).length){m='行程選項至少要有一個';f='acts'}
   $('formErr').textContent=m;
-  if(m){if(!['from','occName'].includes(f))document.querySelector('details').open=true;$(f).focus();return null}
+  if(m){if(f==='acts')document.querySelector('details').open=true;$(f).focus();return null}
   if(!o.q)o.q=askFor(occ,o.occName);
   return o;
 }
@@ -426,11 +471,14 @@ function initMaker(){
   Object.keys(OCC).forEach(k=>add($('occ'),k,OCC[k].n,()=>pickOcc(k)));
   Object.keys(THEMES).forEach(k=>add($('theme'),k,THEMES[k],()=>{theme=k;refresh()}));
   [...$('theme').children].forEach(b=>{const i=document.createElement('i');i.className='dot';i.dataset.theme=b.dataset.k;b.prepend(i)});
+  $('time').append(new Option('還沒決定',''),...Array.from({length:24},(_,h)=>new Option(h+':00',String(h).padStart(2,'0')+':00')));
+  $('len').append(...Array.from({length:12},(_,i)=>new Option(i+1+' 小時',i+1)));$('len').value=2;
   $('date').min=today();
   let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT))}catch{}
   if(d&&typeof d==='object'){
     d=clean(d);occ=d.occ;theme=d.theme;$('play').checked=d.play;
     FIELDS.forEach(f=>$(f).value=d[f]);
+    if($('time').selectedIndex<0)$('time').selectedIndex=0;
     dates=d.dates.filter(x=>x>=today());
   }else{$('q').value=OCC.date.q;$('acts').value=OCC.date.acts;$('play').checked=true}
   lastName=$('occName').value.trim();
@@ -476,8 +524,10 @@ function readReplies(text){
   for(const m of text.matchAll(/#r=([\w-]+)/g)){
     try{
       const o=decode(m[1]),c=clean(o.c),a=cleanAnswer(o.a),name=(a.name||c.to).trim()||'沒留名字';
-      const ev=events.get(c.k)||{k:c.k,q:c.q||'之前的邀請',people:new Map()};
-      ev.people.delete(name);ev.people.set(name,{...a,name});
+      const ev=events.get(c.k)||{k:c.k,len:c.len,c,q:c.q||'之前的邀請',people:new Map()};
+      // 同一個人以最後填寫的那次為準，跟點開的順序無關；舊版回覆沒有時間，當成最早
+      const old=ev.people.get(name);
+      if(!old||a.at>=old.at){ev.people.delete(name);ev.people.set(name,{...a,name})}
       events.delete(c.k);events.set(c.k,ev); // 最新收到回覆的那場排最後
     }catch{bad++}
   }
@@ -497,6 +547,25 @@ function daysOf(a){
   while(out.length<60){const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(v>end)break;out.push(v);d.setDate(d.getDate()+1)}
   return out;
 }
+// 找出最多人重疊的時段：只留夠長、而且不能再往外延伸的
+function bestSlots(people,len){
+  const days=new Map();
+  people.forEach(a=>daysOf(a).forEach(d=>{
+    const x=a.slots.find(x=>x[0]===d),t=a.time?+a.time.slice(0,2)+a.time.slice(3)/60:0;
+    const [from,to]=x?[x[1],x[2]]:a.time?[t,t+len]:DAY;
+    days.set(d,[...(days.get(d)||[]),{name:a.name,from,to}]);
+  }));
+  const out=[];
+  days.forEach((list,d)=>{
+    for(const from of new Set(list.map(x=>x.from)))for(const to of new Set(list.map(x=>x.to))){
+      if(to-from<len)continue;
+      const who=list.filter(x=>x.from<=from&&x.to>=to);
+      if(who.length&&Math.max(...who.map(x=>x.from))===from&&Math.min(...who.map(x=>x.to))===to)out.push({d,from,to,names:who.map(x=>x.name)});
+    }
+  });
+  return out.sort((x,y)=>y.names.length-x.names.length||(y.to-y.from)-(x.to-x.from)||(x.d<y.d?-1:1)).filter((x,_,all)=>x.names.length>1||all[0].names.length<2).slice(0,5);
+}
+const clock=h=>h%1?Math.floor(h)+':'+String(Math.round(h%1*60)).padStart(2,'0'):hour(h);
 function count(people,items){
   const m=new Map();
   people.forEach(a=>new Set(items(a)).forEach(k=>m.set(k,[...(m.get(k)||[]),a.name])));
@@ -520,26 +589,60 @@ function drawTally(){
   box.append(el('h2','誰會來'));
   line('會來 '+yes.length+' 人'+(yes.length?'：'+yes.map(a=>a.name).join('、'):''));
   if(no.length)line('不來 '+no.length+' 人：'+no.map(a=>a.name).join('、'));
-  const chart=(title,rows,label)=>{
+  const chart=(title,rows,label,missing,pick)=>{
     if(!rows.length)return;
     box.append(el('h2',title));lines.push('',title);
     rows.forEach(([k,names])=>{
       const top=names.length===rows[0][1].length,d=el('div','',top?'bar top':'bar'),head=el('div'),i=el('i');
       head.append(el('b',label(k)),el('span',names.length+' / '+yes.length+' 人'));
       i.style.width=names.length/yes.length*100+'%';
-      d.append(head,i,el('small',names.join('、')));box.append(d);
-      lines.push(label(k)+'：'+names.length+' 人（'+names.join('、')+'）');
+      const out=missing?yes.map(a=>a.name).filter(n=>!names.includes(n)):[];
+      const note=names.join('、')+(out.length?'；'+out.join('、')+' 不行':'');
+      d.append(head,i,el('small',note));box.append(d);if(pick)box.append(pick(k,names));
+      lines.push(label(k)+'：'+names.length+' 人（'+note+'）');
     });
   };
-  chart('哪天最多人可以',count(yes,daysOf).slice(0,10),nice);
+  // 時間還沒定案的活動，每個時段都可以直接選定並通知大家
+  const undecided=yes.some(a=>a.open||a.dates.length),fixed=(yes.find(a=>a.time)||{}).time||'';
+  const decide=(d,from,to,names)=>{
+    const wrap=el('div','','pick'),b=el('button','就決定這個');b.type='button';wrap.append(b);
+    b.onclick=()=>{
+      wrap.replaceChildren();let sel=null;
+      if(!fixed){
+        sel=el('select');sel.setAttribute('aria-label','幾點開始');
+        for(let h=from;h<=to-ev.len;h++)sel.append(new Option(hour(h)+' 開始',h));
+        if(from===DAY[0]&&to-ev.len>=12)sel.value=12; // 整天都可以時，不要預設早上 6 點
+        wrap.append(sel);
+      }
+      const go=el('button','通知大家','go');go.type='button';wrap.append(go);(sel||go).focus();
+      go.onclick=()=>sendFinal(ev.c,d,fixed||+sel.value,names);
+    };
+    return wrap;
+  };
+  if(yes.some(a=>a.slots.length)){
+    const best=bestSlots(yes,ev.len);
+    chart('最適合的時段（至少 '+ev.len+' 小時）',best.map(x=>[x,x.names]),x=>nice(x.d)+' '+(x.from===DAY[0]&&x.to===DAY[1]?'整天':clock(x.from)+'–'+clock(x.to)),true,undecided&&((x,names)=>decide(x.d,x.from,x.to,names)));
+    if(!best.length){box.append(el('h2','最適合的時段'));line('大家空的時間都不到 '+ev.len+' 小時，可能要換天，或縮短活動。');
+      chart('哪天最多人可以（不管幾點）',count(yes,daysOf).slice(0,10),nice,false,undecided&&(d=>decide(d,DAY[0],DAY[1],[])));
+    }
+  }else chart('哪天最多人可以',count(yes,daysOf).slice(0,10),nice,false,undecided&&((d,names)=>decide(d,DAY[0],DAY[1],names)));
   chart('想做什麼',count(yes,a=>a.list.split('\n').filter(Boolean)).slice(0,10),k=>k);
   const memos=yes.filter(a=>a.memo);
   if(memos.length){box.append(el('h2','留言'));lines.push('','留言');memos.forEach(a=>line(a.name+'：'+a.memo))}
   sumText=lines.join('\n');
 }
 
+// at 是整點數字，或發起人原本就定好的「18:00」
+function sendFinal(c,d,at,names){
+  const {from,place,occ,occName,theme,q}=c,own=typeof at==='string';
+  const o={c:{from,place,occ,occName,theme,q,len:c.hasLen?c.len:undefined},a:{ok:true,d1:d,time:own?at:'',slots:own?[]:[[d,at,at+c.len]]},who:names.join('、').slice(0,300)};
+  const time=own?timeText(at,c):hour(at)+'–'+hour(at+c.len);
+  const text=['時間決定了！',q,nice(d)+' '+time,place&&'地點：'+place,'點開可以加進行事曆'].filter(Boolean).join('\n');
+  shareText(text,new URL('final.html',location.href).href+'#f='+encode(o),'已複製，貼到群組通知大家');
+}
+
 /* ---------- 邀請頁 ---------- */
-let cfg,ans,preview=false,refused=0,isRange=false,nagTimer,step='a';
+let cfg,ans,preview=false,refused=0,myDays=[],nagTimer,step='a';
 const PROGRESS={a:0,b:25,c:50,n:75,r:100,x:0,bad:0};
 function clearNags(){clearInterval(nagTimer);document.querySelectorAll('.nag').forEach(e=>e.remove())}
 function nag(t){
@@ -557,14 +660,10 @@ function show(id,focus=true){
   document.querySelector('#bar i').style.width=PROGRESS[id]+'%';
   $('bar').hidden=['x','bad'].includes(id);
   const p=$('pet');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
-  if(focus){$(id).querySelector('h1').focus({preventScroll:true});scrollTo(0,0)}
+  if(focus){([...$(id).querySelectorAll('h1')].find(h=>h.offsetParent)||$('pet')).focus({preventScroll:true});scrollTo(0,0)}
 }
-const flow=()=>cfg.date?['a','c','n','r']:['a','b','c','n','r'];
+const flow=()=>cfg.date&&cfg.time?['a','c','n','r']:['a','b','c','n','r'];
 const move=d=>show(flow()[flow().indexOf(step)+d]);
-function mode(r){
-  isRange=r;$('one').setAttribute('aria-pressed',!r);$('range').setAttribute('aria-pressed',r);
-  $('end').hidden=!r;$('timeBox').hidden=r;$('l1').textContent=r?'從哪一天':'日期';
-}
 function resetNo(){refused=0;$('no').textContent='不要';$('no').style.transform=''}
 function openInvite(c){
   cfg=c;$('maker').hidden=true;$('invite').hidden=false;$('previewBar').hidden=!preview;$('mine').hidden=true;
@@ -574,25 +673,90 @@ function toggle(label,value){
   const b=document.createElement('button');b.textContent=label;b.dataset.v=value;b.setAttribute('aria-pressed','false');
   b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return b;
 }
-const pressed=id=>[...$(id).querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v);
+const pressed=id=>[...$(id).querySelectorAll('[data-v][aria-pressed=true]')].map(b=>b.dataset.v);
+/* 一天的時段選擇器：value() 回傳 null（整天）或 [開始,結束] */
+const PRESETS={整天:null,中午:[11,14],下午:[14,18],晚上:[18,22]};
+let pickers=new Map();
+function hourPicker(key,name){
+  let val=null,custom=false;
+  const box=document.createElement('div'),chips=document.createElement('div'),span=document.createElement('div'),from=document.createElement('select'),to=document.createElement('select'),copy=document.createElement('button'),warn=document.createElement('p');
+  warn.className='hint';warn.setAttribute('role','status');
+  box.className='hrs';box.setAttribute('role','group');box.setAttribute('aria-label',name+' 幾點可以');chips.className='chips';span.className='span';
+  from.setAttribute('aria-label','從幾點');to.setAttribute('aria-label','到幾點');
+  for(let h=DAY[0];h<DAY[1];h++)from.append(new Option(hour(h),h));
+  copy.className='back wide';copy.textContent='其他天也一樣';
+  const draw=()=>{
+    const hit=custom?'自己選':Object.keys(PRESETS).find(k=>String(PRESETS[k])===String(val))||'自己選';
+    [...chips.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===hit));
+    // 選得比活動短就不會被算進重疊時段，要讓對方知道
+    warn.textContent=val&&cfg.hasLen&&val[1]-val[0]<cfg.len?'活動大約 '+cfg.len+' 小時，這段時間不夠長，可能排不進去。':'';
+    span.hidden=!val;if(!val)return;
+    from.value=val[0];
+    to.replaceChildren();for(let h=val[0]+1;h<=DAY[1];h++)to.append(new Option(hour(h),h));
+    to.value=val[1];
+  };
+  const set=(v,c)=>{val=v&&[...v];custom=!!c;draw()};
+  [...Object.keys(PRESETS),'自己選'].forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.textContent=k;
+    b.onclick=()=>k==='自己選'?set(val||[18,21],true):set(PRESETS[k]);chips.append(b);
+  });
+  from.onchange=()=>{const f=+from.value;set([f,val[1]>f?val[1]:Math.min(f+cfg.len,DAY[1])],true)};
+  to.onchange=()=>set([val[0],+to.value],true);
+  copy.onclick=()=>{chosen().forEach(d=>{if(d!==key)pickers.get(d).set(val,custom)});toast('其他天也選好了')};
+  span.append('從',from,'到',to);box.append(chips,span,warn,copy);draw();
+  const api={box,copy,set,value:()=>val};pickers.set(key,api);return api;
+}
+// 對方目前選了哪幾天：發起人有給日期就看勾選，沒給就看自己加的
+const chosen=()=>cfg.dates.length?pressed('vote'):myDays;
+function drawDays(){
+  const on=chosen();
+  pickers.forEach((p,d)=>{p.box.hidden=!on.includes(d);p.copy.hidden=on.length<2});
+}
+function addDay(){
+  const v=$('d1').value;let m='';
+  if(!v)return true;
+  if(v<today())m='這天已經過去了';
+  else if(!myDays.includes(v)&&myDays.length>=10)m='最多加 10 天';
+  $('err').textContent=m;if(m)return false;
+  $('d1').value='';if(!myDays.includes(v)){myDays=[...myDays,v].sort();drawMyDays()}
+  return true;
+}
+function drawMyDays(){
+  $('myDays').replaceChildren(...myDays.map(d=>{
+    const row=document.createElement('div'),b=document.createElement('button');row.className='day';
+    b.textContent=nice(d)+' ✕';b.setAttribute('aria-label','移除 '+nice(d));
+    b.onclick=()=>{myDays=myDays.filter(x=>x!==d);pickers.delete(d);drawMyDays()};
+    row.append(b);if(!cfg.time)row.append((pickers.get(d)||hourPicker(d,nice(d))).box);return row;
+  }));
+  drawDays();
+}
 function startInvite(c,isPreview){
   preview=isPreview;
   // 一天＝已定案；兩天以上＝讓對方勾；沒有＝對方自己選
   const left=c.dates.filter(d=>d>=today()),late=c.dates.length&&!left.length;
   c.dates=left;c.date=left.length===1?left[0]:'';
-  openInvite(c);resetNo();mode(false);
+  openInvite(c);resetNo();
   document.title=whoText(c)||'你收到一張邀請';
   $('who').textContent=whoText(c);$('ask').textContent=c.q||OCC[c.occ].q;
   $('showMsg').textContent=c.msg;$('showMsg').hidden=!c.msg;
-  const f=[late?'原本的日期已經過了，請重新選一天':'',c.date?when(c.date,'',c.time):c.time,c.place].filter(Boolean).join('\n');
+  const f=[late?'原本的日期已經過了，請重新選一天':'',c.date?when(c.date,'',timeText(c.time,c)):timeText(c.time,c),!c.time&&c.hasLen?'大約 '+c.len+' 小時':'',c.place].filter(Boolean).join('\n');
   $('facts').textContent=f;$('facts').hidden=!f;
   const voting=c.dates.length>1;
-  $('dayTitle').textContent=voting?'哪幾天可以？可複選':'哪天有空？';
-  $('free').hidden=voting;$('vote').hidden=!voting;$('noNameBox').hidden=!!c.to;
-  $('vote').replaceChildren(...c.dates.map(d=>toggle(nice(d),d)));
-  ['d1','d2','own','name','noName','memo'].forEach(i=>$(i).value='');
+  const pickHour=!c.time;pickers=new Map();
+  $('dayTitle').textContent=voting?'哪幾天可以？可複選':c.date?'幾點可以？':'哪幾天有空？';
+  $('lenHint').textContent=(c.date?nice(c.date)+'\n':'')+'活動大約 '+c.len+' 小時';$('lenHint').hidden=!pickHour;
+  $('free').hidden=!!c.dates.length;$('vote').hidden=!c.dates.length;$('noNameBox').hidden=!!c.to;
+  $('vote').replaceChildren(...c.dates.map(d=>{
+    const row=document.createElement('div'),b=toggle(nice(d),d),flip=b.onclick;row.className='day';
+    b.onclick=()=>{flip();drawDays()};
+    if(!voting){b.setAttribute('aria-pressed','true');b.hidden=true}
+    row.append(b);if(pickHour)row.append(hourPicker(d,nice(d)).box);return row;
+  }));
+  drawDays();
+  myDays=[];drawMyDays();
+  ['d1','own','name','noName','memo'].forEach(i=>$(i).value='');
   ['err','err2','err3','err4'].forEach(i=>$(i).textContent='');
-  $('d1').min=$('d2').min=today();$('t1').value=c.time;$('nameBox').hidden=!!c.to;
+  $('d1').min=today();$('nameBox').hidden=!!c.to;
   const host=c.from||'對方';
   $('lastTitle').textContent=c.to?'有什麼想跟'+host+'說的？':'最後，留個名字';
   $('nameHint').textContent='這樣'+host+'才知道是誰答應了';
@@ -602,25 +766,41 @@ function startInvite(c,isPreview){
 }
 function facts(){
   const f=[];
+  if(ans.who!=null)f.push(['活動',cfg.q||OCC[cfg.occ].n]);
   if(cfg.from||ans.name)f.push(['邀請',[cfg.from,ans.name].filter(Boolean).join(' × ')]);
-  if(ans.d1)f.push(['日期',when(ans.d1,ans.d2,ans.time)]);
-  else if(ans.dates.length)f.push(['可以的日期',ans.dates.map(nice).join('\n')],...(ans.time?[['時間',ans.time]]:[]));
+  if(ans.d1)f.push(['日期',when(ans.d1,ans.d2,timeText(ans.time,cfg)||slotText(ans,ans.d1))]);
+  else if(ans.dates.length)f.push(['可以的日期',ans.dates.map(d=>(nice(d)+' '+slotText(ans,d)).trim()).join('\n')],...(ans.time?[['時間',timeText(ans.time,cfg)]]:[]));
   if(cfg.place)f.push(['地點',cfg.place]);
+  if(ans.who)f.push(['會來',ans.who]);
   if(ans.list)f.push(['行程',ans.list]);
   if(ans.memo)f.push(['備註',ans.memo]);
   return f;
 }
-const resultTitle=()=>ans.d1?'約定成立':'選好了';
-function drawResult(){
-  $('rTitle').textContent=resultTitle();$('ics').hidden=$('seal').hidden=!ans.d1; // 日期還沒定案就不蓋章
+// 日期和時間都由發起人定好才算成立
+const settled=()=>!!ans.d1&&!ans.open;
+const resultTitle=()=>settled()?'約定成立':'選好了';
+const hostName=()=>cfg.from||'對方';
+// sent=false：填完但還沒傳出去，先不說成立，也不給行事曆，免得對方以為已經結束
+function drawResult(sent){
+  const done=sent&&settled();
+  $('sendBox').hidden=sent;$('sentNote').hidden=true;
+  $('sendMsg').textContent='把回覆傳給'+hostName()+'，'+hostName()+'才會知道。';$('reply').textContent='傳給'+hostName();
+  $('rTitle').textContent=!sent?'你的回覆':done?'約定成立':'選好了，等'+hostName()+'決定';
+  $('ics').hidden=$('seal').hidden=!done;$('img').hidden=$('again').hidden=!sent;
   $('facts2').replaceChildren(...facts().flatMap(([k,v])=>{
     const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return [t,d];
   }));
 }
+// 大家打開發起人的定案通知
+function startFinal(c,a,who){
+  ans={...a,open:false,who};openInvite(c);
+  document.title='時間決定了';drawResult(true);
+  $('again').hidden=$('redo').hidden=true;$('ics').classList.add('go');show('r',false);
+}
 // 發起人打開對方回傳的連結
 function startReply(c,a){
   ans=a;openInvite(c);
-  $('reply').hidden=$('redo').hidden=$('replyNo').hidden=$('regret').hidden=true;
+  $('redo').hidden=$('replyNo').hidden=$('regret').hidden=true;
   $('mine').hidden=false;$('noNameBox').hidden=true;
   if(!c.to){
     try{
@@ -628,26 +808,34 @@ function startReply(c,a){
       const ev=readReplies(localStorage.getItem(REPLIES)).events.find(e=>e.k===c.k);
       $('toTally').textContent='看統計（'+ev.people.length+' 人已回覆）';$('toTally').hidden=false;
       $('toTally').onclick=()=>{location.href=baseUrl()+'#tally'};
-      toast('已自動加進統計');
+      const used=ev.people.find(p=>p.name===(a.name||c.to).trim());
+      toast(used&&used.at>a.at?'這是較早的回覆，統計會用最新的那次':'已自動加進統計');
     }catch{toast('這個瀏覽器不能存資料，請把訊息貼到「統計回覆」')}
   }
   const who=a.name||'對方';
   document.title=who+' 回覆了你的邀請';
-  if(a.ok&&(a.d1||a.dates.length)){drawResult();if(!a.d1)$('rTitle').textContent=who+' 選好了';show('r',false);$('ics').classList.toggle('go',!!c.to)}
+  if(a.ok&&(a.d1||a.dates.length)){drawResult(true);$('again').hidden=true;if(!settled())$('rTitle').textContent=who+' 選好了';show('r',false);$('ics').classList.toggle('go',!!c.to)}
   else{
     $('x').querySelector('h1').textContent=who+' 這次不方便';
     $('noMsg').textContent='下次再約吧。';show('x',false);
   }
 }
-function sendReply(){
-  if(preview){toast('試玩中，正式邀請才能回傳');return}
-  const {from,to,place,occ,occName,theme}=cfg;
-  const c={from,to,place,occ,occName,theme};
+async function sendReply(){
+  if(preview){toast('試玩中，不會真的傳出去');afterSend('shared');return}
+  const {from,to,place,occ,occName,theme,len}=cfg;
+  const c={from,to,place,occ,occName,theme,len};
   if(!to)Object.assign(c,{q:cfg.q,k:eventKey(location.hash)}); // 約一群人才需要分場
   const url=new URL('reply.html',location.href).href+'#r='+encode({c,a:ans});
   const text=ans.ok?[(ans.name||'我')+' 答應了！',...facts().slice(1).map(([k,v])=>k+'：'+v.replace(/\n/g,k==='日期'?' ':'、'))].join('\n')
     :(ans.name?ans.name+'：':'')+'謝謝你約我，這次不方便。';
-  shareText(text,url,'已複製，貼回去給對方就可以了');
+  afterSend(await shareText(text,url,'已複製，貼給'+hostName()+'就完成了'));
+}
+function afterSend(how){
+  if(!how)return; // 對方取消了分享，留在原本的畫面
+  const note=how==='copied'?'回覆已複製，貼到你和'+hostName()+'的對話裡送出，才算完成。':'';
+  if(ans.ok){
+    drawResult(true);$('sentNote').textContent=note;$('sentNote').hidden=!note;show('r');
+  }else{$('noMsg').textContent=note||'謝謝你誠實告訴我。';$('replyNo').textContent='再傳一次'}
 }
 function initInvite(){
   $('yes').onclick=()=>{setPet($('pet'),OCC[cfg.occ].pet==='👉👈'?'🥰':OCC[cfg.occ].pet);move(1)};
@@ -658,34 +846,30 @@ function initInvite(){
       $('no').textContent=['再想一下','真的嗎？','最後一次喔'][i];
       $('no').style.transform=`translate(${[-40,30,0][i]}px,${[45,60,0][i]}px)`;
       burst(12,120,j=>j%2?'拜託':'😭');
-    }else{ans={name:cfg.to,ok:false,d1:'',d2:'',dates:[],time:'',list:'',memo:''};setPet($('pet'),'🙂');show('x')}
+    }else{ans={name:cfg.to,ok:false,d1:'',d2:'',dates:[],slots:[],open:false,at:Date.now(),time:'',list:'',memo:''};setPet($('pet'),'🙂');$('noMsg').textContent='告訴'+hostName()+'一聲，才不會一直等你。';$('replyNo').textContent='傳給'+hostName();show('x')}
   };
   $('regret').onclick=()=>{resetNo();setPet($('pet'),OCC[cfg.occ].pet);show('a')};
-  $('one').onclick=()=>mode(false);$('range').onclick=()=>mode(true);
+  $('addDay').onclick=()=>{if(!$('d1').value)$('d1').focus();else addDay()};
+  $('d1').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addDay()}};
   document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>move(-1));
   $('next').onclick=()=>{
-    if(cfg.dates.length>1){
-      const ok=pressed('vote').length;$('err').textContent=ok?'':'至少勾一天。都不行的話，回上一步按「不要」';
-      if(ok)move(1);return;
-    }
-    const a=$('d1').value,b=$('d2').value;let m='';
-    if(!a||(isRange&&!b))m='日期還沒選完喔';
-    else if(a<today())m='這天已經過去了';
-    else if(isRange&&b<=a)m='結束日要在開始日之後';
-    $('err').textContent=m;if(!m)move(1);
+    if(!cfg.dates.length&&!addDay())return; // 選了日期卻忘了按加入，也算進去
+    const ok=cfg.date||chosen().length;
+    $('err').textContent=ok?'':cfg.dates.length?'至少勾一天。都不行的話，回上一步按「不要」':'至少加一天有空的日期';
+    if(ok)move(1);
   };
   const picks=()=>pressed('chips').concat($('own').value.trim()||[]);
   $('done').onclick=()=>{const ok=picks().length;$('err2').textContent=ok?'':'至少選一個，或自己寫一個';if(ok)move(1)};
   $('send').onclick=()=>{
     const name=cfg.to||$('name').value.trim();
     $('err3').textContent=name?'':'還沒留名字喔';if(!name){$('name').focus();return}
-    const voting=cfg.dates.length>1;
-    ans={name,ok:true,dates:voting?pressed('vote'):[],d1:voting?'':cfg.date||$('d1').value,d2:!voting&&!cfg.date&&isRange?$('d2').value:'',
-      time:cfg.date||voting?cfg.time:isRange?'':$('t1').value,list:picks().join('\n'),memo:$('memo').value.trim()};
-    drawResult();move(1);
+    const days=cfg.date?[cfg.date]:chosen();
+    const slots=cfg.time?[]:days.map(d=>[d,pickers.get(d).value()]).filter(x=>x[1]).map(([d,v])=>[d,...v]);
+    ans={name,ok:true,at:Date.now(),slots,open:!(cfg.date&&cfg.time),dates:cfg.date?[]:days,d1:cfg.date,d2:'',time:cfg.time,list:picks().join('\n'),memo:$('memo').value.trim()};
+    drawResult(false);move(1);document.querySelector('#bar i').style.width='88%';
   };
   $('redo').onclick=()=>show(flow()[1]);
-  $('reply').onclick=sendReply;
+  $('reply').onclick=$('again').onclick=sendReply;
   $('replyNo').onclick=()=>{
     ans.name=cfg.to||$('noName').value.trim();
     $('err4').textContent=ans.name?'':'還沒留名字喔';
@@ -699,7 +883,9 @@ function makeIcs(){
   const p=n=>String(n).padStart(2,'0'),day=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
   const s=new Date(ans.d1+'T'+(ans.time||'00:00')),e=new Date(ans.time?s:(ans.d2||ans.d1)+'T00:00');
   let span;
-  if(ans.time){e.setHours(e.getHours()+2);const f=d=>day(d)+'T'+p(d.getHours())+p(d.getMinutes())+'00';span=['DTSTART:'+f(s),'DTEND:'+f(e)]}
+  const slot=ans.slots.find(x=>x[0]===ans.d1);
+  if(slot){s.setHours(slot[1]);e.setHours(slot[2])}
+  if(ans.time||slot){if(!slot)e.setHours(e.getHours()+cfg.len);const f=d=>day(d)+'T'+p(d.getHours())+p(d.getMinutes())+'00';span=['DTSTART:'+f(s),'DTEND:'+f(e)]}
   else{e.setDate(e.getDate()+1);span=['DTSTART;VALUE=DATE:'+day(s),'DTEND;VALUE=DATE:'+day(e)]}
   const title=(cfg.occName||(cfg.occ==='custom'?'約定':OCC[cfg.occ].n))+'：'+[cfg.from,ans.name].filter(Boolean).join(' × ');
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hangout//ZH','BEGIN:VEVENT','UID:'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@hangout',
@@ -729,7 +915,7 @@ async function saveImage(){
     g.font=font(32);g.fillStyle='#7a5c28';g.fillText(k,W/2,y);y+=70;
     g.font=font(46);g.fillStyle='#1a1713';l.forEach(t=>{g.fillText(t,W/2,y);y+=76});y+=60;
   });
-  if(ans.d1){
+  if(settled()){
   g.translate(W/2,H-190);g.rotate(-.14);
   g.fillStyle='#8e2430';g.beginPath();g.arc(0,0,88,0,7);g.fill();
   g.strokeStyle='#c0606a';g.lineWidth=4;g.beginPath();g.arc(0,0,74,0,7);g.stroke();
@@ -747,12 +933,15 @@ async function saveImage(){
 
 /* ---------- 啟動 ---------- */
 initInvite();
-const hash=location.hash.match(/^#([ir])=(.+)$/);
+const hash=location.hash.match(/^#([irf])=(.+)$/);
 if(!hash){initMaker();if(location.hash==='#tally'){$('tally').open=true;$('tally').scrollIntoView()}}
 else try{
   const o=decode(hash[2]);
   if(hash[1]==='i')startInvite(clean(o),false);
-  else startReply(clean(o.c),cleanAnswer(o.a));
+  else if(hash[1]==='f'){
+    const a=cleanAnswer(o.a);if(!a.d1)throw Error('bad data');
+    startFinal(clean(o.c),a,str(o.who,300));
+  }else startReply(clean(o.c),cleanAnswer(o.a));
 }catch{openInvite(clean({}));show('bad',false)}
 addEventListener('hashchange',()=>location.reload());
 </script>
