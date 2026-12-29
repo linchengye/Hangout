@@ -103,6 +103,14 @@ option{background:Canvas;color:CanvasText}
 .look .fake{display:inline-block;margin:0 4px;padding:9px 20px;border-radius:99px;border:1px solid var(--line);font-size:.88rem}
 .look .fake.go{border-color:transparent}
 details{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+#got{margin:12px 0 0}
+#appTip{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:24px;text-align:left}
+#appTip p{margin:0 0 12px;font-size:.9rem;line-height:1.7}
+#appTip .acts{margin:0}
+#appTip button{min-height:42px;padding:7px 16px;font-size:.88rem}
+#cal button+button{margin-top:12px}
+#pasteBox{margin-top:8px;border-top:0;padding-top:0}
+#pasteBox summary{color:var(--dim);font-size:.9rem}
 summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
 .check{display:flex;gap:12px;align-items:flex-start;color:var(--ink);line-height:1.6;cursor:pointer}
 .check input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--accent)}
@@ -217,9 +225,14 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
   </div>
   <details id="tally">
     <summary>統計回覆</summary>
-    <label for="paste">大家的回覆</label>
-    <textarea id="paste" rows="4" placeholder="直接貼上整段訊息，會自動找出裡面的連結"></textarea>
-    <p class="hint">點開對方的回覆連結就會自動加進來，也可以把訊息貼在這裡。不同場會自動分開；同一場裡同一個名字回覆兩次，以最後填寫的那次為準。</p>
+    <p id="got" role="status"></p>
+    <details id="pasteBox">
+      <summary>手動貼上回覆</summary>
+      <label for="paste">貼上對方傳來的整段訊息</label>
+      <textarea id="paste" rows="3" placeholder="會自動找出裡面的連結"></textarea>
+      <p class="err" id="pasteErr" role="alert"></p>
+    </details>
+    <p class="hint">點開對方的回覆連結就會自動加進來。不同場會自動分開；同一場裡同一個名字回覆兩次，以最後填寫的那次為準。</p>
     <div id="sum" aria-live="polite"></div>
     <div class="acts" id="sumActs" hidden><button type="button" class="go" id="copySum">複製統計結果</button><button type="button" id="clearSum">全部清空</button></div>
   </details>
@@ -227,6 +240,10 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
 
 <div id="previewBar" hidden><span>試玩中</span><button id="edit">回去編輯</button></div>
 <main id="invite" hidden>
+  <div id="appTip" role="note" hidden>
+    <p id="appMsg"></p>
+    <div class="acts"><button type="button" id="appChrome" hidden>用 Chrome 打開</button><button type="button" id="appCopy">複製連結</button></div>
+  </div>
   <div class="pet" id="pet" aria-hidden="true"></div>
   <div id="bar" aria-hidden="true"><i></i></div>
   <section id="a">
@@ -274,7 +291,7 @@ summary{cursor:pointer;letter-spacing:.08em;padding:6px 0}
       <dl id="facts2"></dl>
       <div class="seal" id="seal" aria-hidden="true">約</div>
     </div>
-    <button class="wide" id="ics">加到行事曆</button>
+    <div id="cal"><button class="wide" id="gcal">加到 Google 日曆</button><button class="wide" id="ics"></button></div>
     <button class="wide" id="img">存成圖片</button>
     <button class="wide" id="again">再傳一次</button>
     <button class="back wide" id="redo">修改回覆</button>
@@ -490,16 +507,16 @@ function initMaker(){
   $('form').oninput=e=>{if(e.target.id!=='link')refresh()};
   $('addDate').onclick=()=>{if(!$('date').value)$('date').focus();else addDate()};
   $('date').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addDate()}};
-  try{$('paste').value=localStorage.getItem(REPLIES)||''}catch{}
-  $('tally').open=!!$('paste').value;
-  $('paste').oninput=drawTally;drawTally();
+  try{replies=localStorage.getItem(REPLIES)||''}catch{}
+  $('tally').open=!!replies;$('pasteBox').open=!replies;
+  $('paste').oninput=addPasted;drawTally();
   // 製作頁開著時，在別的分頁點開回覆也會馬上更新
-  addEventListener('storage',e=>{if(e.key===REPLIES){$('paste').value=e.newValue||'';$('tally').open=true;drawTally()}});
+  addEventListener('storage',e=>{if(e.key===REPLIES){replies=e.newValue||'';$('tally').open=true;drawTally()}});
   $('copySum').onclick=()=>copyText(sumText,'已複製，可以貼回群組');
-  $('clearSum').onclick=()=>{if(confirm('要清空所有回覆嗎？每一場都會清掉。')){$('paste').value='';drawTally()}};
+  $('clearSum').onclick=()=>{if(confirm('要清空所有回覆嗎？每一場都會清掉。')){replies='';$('pasteBox').open=true;drawTally()}};
   $('form').onsubmit=e=>{
     e.preventDefault();const o=checkForm();if(!o)return;
-    $('link').value=baseUrl()+'#i='+encode(o);
+    $('link').value=pageUrl('index.html')+'#i='+encode(o);
     $('share').hidden=false;$('localWarn').hidden=location.protocol.startsWith('http');
     $('share').scrollIntoView({block:'nearest'});$('shareGo').focus({preventScroll:true});
   };
@@ -571,14 +588,26 @@ function count(people,items){
   people.forEach(a=>new Set(items(a)).forEach(k=>m.set(k,[...(m.get(k)||[]),a.name])));
   return [...m].sort((x,y)=>y[1].length-x[1].length||(x[0]<y[0]?-1:1));
 }
+let replies=''; // 收到的所有回覆連結，一行一條
+// 貼上後把連結收進 replies 並清空輸入格，不讓一大串連結留在畫面上
+function addPasted(){
+  const links=$('paste').value.match(/#r=[\w-]+/g)||[],good=links.filter(l=>!readReplies(l).bad),bad=links.length-good.length;
+  $('pasteErr').textContent=!$('paste').value.trim()?'':!links.length?'沒有找到回覆連結，要連同網址一起貼上。':bad?'有 '+bad+' 則連結不完整，請對方再傳一次。':'';
+  if(!good.length)return;
+  const have=new Set(replies.match(/#r=[\w-]+/g)||[]),add=[...new Set(good)].filter(l=>!have.has(l));
+  replies=[replies,...add.map(l=>baseUrl()+l)].filter(Boolean).join('\n');
+  $('paste').value='';toast(add.length?'加入 '+add.length+' 則回覆':'這些回覆之前就加過了');drawTally();
+}
 function drawTally(){
-  const text=$('paste').value,{events,bad}=readReplies(text),box=$('sum');
+  const text=replies,{events,bad}=readReplies(text),box=$('sum');
   const ev=events.find(e=>e.k===eventPick)||events[0],people=ev?ev.people:[];
   try{text?localStorage.setItem(REPLIES,text):localStorage.removeItem(REPLIES)}catch{}
   const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(cls)e.className=cls;return e};
   box.replaceChildren();$('sumActs').hidden=!people.length;sumText='';
   if(bad)box.append(el('p','有 '+bad+' 則連結不完整，請對方再傳一次。','err'));
-  if(!people.length){if(text.trim()&&!bad)box.append(el('p','沒有找到回覆連結，要連同網址一起貼上。','err'));return}
+  const total=events.reduce((n,e)=>n+e.people.length,0);
+  $('got').textContent=total?'已收到 '+total+' 則回覆'+(events.length>1?'，共 '+events.length+' 場':''):'還沒收到回覆';
+  if(!people.length)return;
   const yes=people.filter(a=>a.ok),no=people.filter(a=>!a.ok),lines=[];
   if(events.length>1){
     const c=el('div','','chips');c.style.marginTop='16px';
@@ -638,7 +667,7 @@ function sendFinal(c,d,at,names){
   const o={c:{from,place,occ,occName,theme,q,len:c.hasLen?c.len:undefined},a:{ok:true,d1:d,time:own?at:'',slots:own?[]:[[d,at,at+c.len]]},who:names.join('、').slice(0,300)};
   const time=own?timeText(at,c):hour(at)+'–'+hour(at+c.len);
   const text=['時間決定了！',q,nice(d)+' '+time,place&&'地點：'+place,'點開可以加進行事曆'].filter(Boolean).join('\n');
-  shareText(text,new URL('final.html',location.href).href+'#f='+encode(o),'已複製，貼到群組通知大家');
+  shareText(text,pageUrl('final.html')+'#f='+encode(o),'已複製，貼到群組通知大家');
 }
 
 /* ---------- 邀請頁 ---------- */
@@ -786,7 +815,7 @@ function drawResult(sent){
   $('sendBox').hidden=sent;$('sentNote').hidden=true;
   $('sendMsg').textContent='把回覆傳給'+hostName()+'，'+hostName()+'才會知道。';$('reply').textContent='傳給'+hostName();
   $('rTitle').textContent=!sent?'你的回覆':done?'約定成立':'選好了，等'+hostName()+'決定';
-  $('ics').hidden=$('seal').hidden=!done;$('img').hidden=$('again').hidden=!sent;
+  $('cal').hidden=$('seal').hidden=!done;$('img').hidden=$('again').hidden=!sent;
   $('facts2').replaceChildren(...facts().flatMap(([k,v])=>{
     const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return [t,d];
   }));
@@ -795,7 +824,7 @@ function drawResult(sent){
 function startFinal(c,a,who){
   ans={...a,open:false,who};openInvite(c);
   document.title='時間決定了';drawResult(true);
-  $('again').hidden=$('redo').hidden=true;$('ics').classList.add('go');show('r',false);
+  $('again').hidden=$('redo').hidden=true;calMain(true);show('r',false);appTip(finalLink(),'才能加進行事曆。');
 }
 // 發起人打開對方回傳的連結
 function startReply(c,a){
@@ -813,8 +842,9 @@ function startReply(c,a){
     }catch{toast('這個瀏覽器不能存資料，請把訊息貼到「統計回覆」')}
   }
   const who=a.name||'對方';
+  appTip(pageUrl('index.html')+location.hash,c.to?'才能加進行事曆。':'這則回覆才會記進你平常用的統計。');
   document.title=who+' 回覆了你的邀請';
-  if(a.ok&&(a.d1||a.dates.length)){drawResult(true);$('again').hidden=true;if(!settled())$('rTitle').textContent=who+' 選好了';show('r',false);$('ics').classList.toggle('go',!!c.to)}
+  if(a.ok&&(a.d1||a.dates.length)){drawResult(true);$('again').hidden=true;if(!settled())$('rTitle').textContent=who+' 選好了';show('r',false);calMain(!!c.to)}
   else{
     $('x').querySelector('h1').textContent=who+' 這次不方便';
     $('noMsg').textContent='下次再約吧。';show('x',false);
@@ -825,7 +855,7 @@ async function sendReply(){
   const {from,to,place,occ,occName,theme,len}=cfg;
   const c={from,to,place,occ,occName,theme,len};
   if(!to)Object.assign(c,{q:cfg.q,k:eventKey(location.hash)}); // 約一群人才需要分場
-  const url=new URL('reply.html',location.href).href+'#r='+encode({c,a:ans});
+  const url=pageUrl('reply.html')+'#r='+encode({c,a:ans});
   const text=ans.ok?[(ans.name||'我')+' 答應了！',...facts().slice(1).map(([k,v])=>k+'：'+v.replace(/\n/g,k==='日期'?' ':'、'))].join('\n')
     :(ans.name?ans.name+'：':'')+'謝謝你約我，這次不方便。';
   afterSend(await shareText(text,url,'已複製，貼給'+hostName()+'就完成了'));
@@ -834,7 +864,7 @@ function afterSend(how){
   if(!how)return; // 對方取消了分享，留在原本的畫面
   const note=how==='copied'?'回覆已複製，貼到你和'+hostName()+'的對話裡送出，才算完成。':'';
   if(ans.ok){
-    drawResult(true);$('sentNote').textContent=note;$('sentNote').hidden=!note;show('r');
+    drawResult(true);$('sentNote').textContent=note;$('sentNote').hidden=!note;show('r');if(settled()&&!preview)appTip(finalLink(),'才能加進行事曆。');
   }else{$('noMsg').textContent=note||'謝謝你誠實告訴我。';$('replyNo').textContent='再傳一次'}
 }
 function initInvite(){
@@ -868,18 +898,20 @@ function initInvite(){
     ans={name,ok:true,at:Date.now(),slots,open:!(cfg.date&&cfg.time),dates:cfg.date?[]:days,d1:cfg.date,d2:'',time:cfg.time,list:picks().join('\n'),memo:$('memo').value.trim()};
     drawResult(false);move(1);document.querySelector('#bar i').style.width='88%';
   };
-  $('redo').onclick=()=>show(flow()[1]);
+  $('redo').onclick=()=>{$('appTip').hidden=true;show(flow()[1])};
   $('reply').onclick=$('again').onclick=sendReply;
   $('replyNo').onclick=()=>{
     ans.name=cfg.to||$('noName').value.trim();
     $('err4').textContent=ans.name?'':'還沒留名字喔';
     if(ans.name)sendReply();else $('noName').focus();
   };
-  $('ics').onclick=()=>download(new Blob([makeIcs()],{type:'text/calendar;charset=utf-8'}),'約定.ics');
+  $('ics').onclick=saveIcs;$('ics').textContent=isIOS?'加到 iPhone 日曆':'其他行事曆（下載檔案）';
+  if(isIOS)$('cal').prepend($('ics'));
+  $('gcal').onclick=()=>window.open(googleCal(),'_blank','noopener');
   $('img').onclick=saveImage;
 }
-function makeIcs(){
-  const esc=s=>s.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
+// 行事曆的標題與起訖時間，Google 日曆和檔案共用
+function calInfo(){
   const p=n=>String(n).padStart(2,'0'),day=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
   const s=new Date(ans.d1+'T'+(ans.time||'00:00')),e=new Date(ans.time?s:(ans.d2||ans.d1)+'T00:00');
   let span;
@@ -888,6 +920,46 @@ function makeIcs(){
   if(ans.time||slot){if(!slot)e.setHours(e.getHours()+cfg.len);const f=d=>day(d)+'T'+p(d.getHours())+p(d.getMinutes())+'00';span=['DTSTART:'+f(s),'DTEND:'+f(e)]}
   else{e.setDate(e.getDate()+1);span=['DTSTART;VALUE=DATE:'+day(s),'DTEND;VALUE=DATE:'+day(e)]}
   const title=(cfg.occName||(cfg.occ==='custom'?'約定':OCC[cfg.occ].n))+'：'+[cfg.from,ans.name].filter(Boolean).join(' × ');
+  return {title,span};
+}
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const inLine=/ Line\//.test(navigator.userAgent);
+const inApp=inLine||/FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent);
+// LINE 看到這個參數會改用手機的瀏覽器打開；內建瀏覽器不能下載檔案，存的資料也是分開的
+const pageUrl=file=>new URL(file,location.href.split(/[?#]/)[0]).href+'?openExternalBrowser=1';
+// 常用的那個放上面：iPhone 用內建日曆，其他用 Google
+function calMain(on){$(isIOS?'ics':'gcal').classList.toggle('go',on)}
+function googleCal(){
+  const {title,span}=calInfo(),u=new URL('https://calendar.google.com/calendar/render');
+  const q={action:'TEMPLATE',text:title,dates:span.map(x=>x.split(':')[1]).join('/'),location:cfg.place,details:[ans.list,ans.memo].filter(Boolean).join('\n')};
+  for(const k in q)if(q[k])u.searchParams.set(k,q[k]);
+  if(inLine)u.searchParams.set('openExternalBrowser','1');
+  return u.href;
+}
+// 目前這份約定的連結，換到別的瀏覽器也能看到同樣內容
+function finalLink(){
+  const {from,to,place,occ,occName,theme,q,len,hasLen}=cfg;
+  return pageUrl('index.html')+'#f='+encode({c:{from,to,place,occ,occName,theme,q,len:hasLen?len:undefined},a:ans,who:ans.who||''});
+}
+// IG、Messenger 等內建瀏覽器沒有自動跳出去的方法，只能請對方自己換
+function appTip(link,why){
+  if(!inApp||inLine)return;
+  $('appMsg').textContent='點右上角的選單（⋯），選「在瀏覽器開啟」，'+why;$('appTip').hidden=false;
+  $('appCopy').onclick=()=>copyText(link,'已複製，貼到 Safari 或 Chrome 打開');
+  if(/Android/.test(navigator.userAgent)){
+    const [scheme,rest]=link.split('://');$('appChrome').hidden=false;
+    $('appChrome').onclick=()=>{location.href='intent://'+rest+'#Intent;scheme='+scheme+';package=com.android.chrome;end'};
+  }
+}
+function saveIcs(){
+  if(inLine){ // 帶著內容換到手機的瀏覽器，在那邊才能加
+    location.href=finalLink();
+  }else if(inApp){toast('這裡不能加，請照上面的說明改用瀏覽器打開');$('appTip').scrollIntoView({block:'center'})}
+  else download(new Blob([makeIcs()],{type:'text/calendar;charset=utf-8'}),'約定.ics');
+}
+function makeIcs(){
+  const esc=s=>s.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
+  const {title,span}=calInfo();
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hangout//ZH','BEGIN:VEVENT','UID:'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@hangout',
     'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),...span,'SUMMARY:'+esc(title),'LOCATION:'+esc(cfg.place),
     'DESCRIPTION:'+esc([ans.list,ans.memo].filter(Boolean).join('\n')),'END:VEVENT','END:VCALENDAR']
