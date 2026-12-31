@@ -433,6 +433,7 @@ function placeList(v,max=MAXPLACE){
 const inPlaces=(list,t)=>list.find(x=>placeKey(x)===placeKey(t));
 const dateList=(v,max=10)=>Array.isArray(v)?[...new Set(v.map(isDate).filter(Boolean))].sort().slice(0,max):[];
 /* 多天出遊：連結裡的 days 是天數（沒有就是單日），start、end 是發起人給的期間 */
+const TIE_SHOW=5; // 並列的出發日先列幾個
 const TRIP_MAX=14,PERIOD_MAX=62; // 最長玩幾天、期間最多跨幾天
 const daysNum=v=>{const n=Number(v);return Number.isInteger(n)&&n>1&&n<=TRIP_MAX?n:1};
 const tripName=n=>n+' 天 '+(n-1)+' 夜';
@@ -711,7 +712,7 @@ function initMaker(){
 }
 
 /* ---------- 統計回覆 ---------- */
-let sumText='',eventPick=null;
+let sumText='',eventPick=null,tiesOpen=''; // tiesOpen：哪一場已展開全部並列的出發日
 // 同一張邀請的回覆會有同樣的代號，用來分開不同場
 let madeOf='';
 function eventKey(t){
@@ -1003,11 +1004,14 @@ function drawTally(){
   }
   if(ev.c.days>1){
     const all=tripOptions(yes,ev.c),most=all.length?all[0].full.length:0;
-    const top=all.filter(x=>x.full.length>1||most<2&&x.full.length===most).slice(0,5),same=all.filter(x=>x.full.length===most).length;
+    // 並列第一的都列出來，不替發起人挑；沒有人能全程時，改看大家加起來能來最多天的
+    const isTop=x=>x.full.length===most&&(most>0||x.sum===all[0].sum),ties=all.filter(isTop),rest=all.filter(x=>!isTop(x));
+    const top=tiesOpen===ev.k?ties:ties.slice(0,TIE_SHOW),hid=ties.length-top.length;
     if(all.length&&!most){box.append(el('h2','最適合的日期（'+tripName(ev.c.days)+'）'));line('沒有人能連續 '+ev.c.days+' 天都到，可能要換日期，或縮短天數。')}
     chart(most?'最多人能全程參加的日期（'+tripName(ev.c.days)+'）':'最接近的日期',top.map(x=>[x,x.full]),x=>tripSpan(x.d,ev.c.days),false,undecided&&(x=>decideTrip([x],'就決定這個')));
-    if(most&&same>top.length)line('另外還有 '+(same-top.length)+' 個出發日也是 '+most+' 人能全程。');
-    if(undecided&&all.length>top.length)box.append(decideTrip(all,'選其他出發日'));
+    if(ties.length>1)line('有 '+ties.length+' 個出發日並列'+(most?'，都是 '+most+' 人能全程':'')+(hid?'，還有 '+hid+' 個沒列出來':'')+'。');
+    if(hid){const b=el('button','顯示全部並列的日期（還有 '+hid+' 個）');b.type='button';b.onclick=()=>{tiesOpen=ev.k;drawTally()};box.append(b)}
+    if(undecided&&rest.length)box.append(decideTrip(rest,'選其他出發日'));
     if(yes.length){
       box.append(el('h2','每個人有空的日期'));lines.push('','每個人有空的日期');
       yes.forEach(a=>{const d=el('div','','bar each'),t=runList(daysOf(a));d.append(el('b',a.name),...t.map(x=>el('small',x)));box.append(d);lines.push(a.name+'：'+t.join('、'))});
